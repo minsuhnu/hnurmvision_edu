@@ -701,7 +701,7 @@ footer .foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size
       </div>
 
       <div class="note cyan">
-        <b>使用约定</b>：正文数字统一采用“清洁口径”——A 官方区间 <b>87.1–88.6</b>（三次批次 88.59 / 87.11 / 88.61），B <b>85.4–87.0</b>（完整批 85.36 / live 86.97）。<b>Q 层补丁</b>（旋转 89.41、控制占空 98.3%、加权估计 88.8–90.4）一律标注“未冻结 / 未复验”，只能说“本机分段实测”，不能说“正式成绩”。每次看到条形图，先问自己：这是原始 DPS，还是分数？两者之间隔着同场 P90。
+        <b>使用约定</b>：正文数字以最终版为准——旋转补丁已冻结在 final-20261203；最终复验 A 加权 <b>88.01</b>（弱平移）/ demo <b>88.92</b> / 最好会话 <b>90.4</b>，B <b>88.76</b> / demo 87.95。旧章节的 A 87.1–88.6、B 85.4–87.0 是补丁前口径。DPS 与分数之间隔着同场 P90。每次看到条形图，先问自己：这是原始 DPS，还是分数？两者之间隔着同场 P90。
       </div>
       <div class="note">
         <b>不要混表</b>：11-27 及更早的旋转分数含仿真器 QueryFailure（QF）漏计，不能与修复后相减；评估报告摘要里的 A 87.6–88.6 / B 86.9–87.0 是跨轮拼装，正文已用清洁口径替代——第 08 章有专门的“数据纠错”卡讲清来龙去脉。
@@ -756,7 +756,7 @@ footer .foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size
               <button class="chip" data-preset="a-live">A 清洁 live</button>
               <button class="chip" data-preset="a-clean">A 清洁 r1</button>
               <button class="chip" data-preset="b-live">B live</button>
-              <button class="chip" data-preset="q-layer">Q 层（未冻结）</button>
+              <button class="chip" data-preset="q-layer">Q 层（已冻结·最终版）</button>
               <button class="chip" data-preset="s4">强竞争 P90（S4）</button>
             </div>
           </div>
@@ -1298,7 +1298,7 @@ footer .foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size
         <h3>可点击流水线 <span class="tag cyan">10 步</span> <span class="tag orange">P 层 88.61 / Q 层旋转 89.4</span></h3>
         <div class="pipe" id="pipeSteps" role="tablist" aria-label="模型 A 流水线步骤"></div>
         <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
-        <div class="lab-tip">数值口径：P 层（b1190de2 + d836831e + 5741cf3f）A = 90.89 / 90.90 / 89.41 / 85.43，加权 88.61；Q 层（当前工作区 a29f8919，旋转关联保持补丁未提交）旋转 best 89.41 / mean 89.03，加权估计 88.8–90.4，<b>未冻结、未复验</b>。</div>
+        <div class="lab-tip">数值口径：P 层（b1190de2 + d836831e + 5741cf3f）A = 90.89 / 90.90 / 89.41 / 85.43，加权 88.61；Q 层（final-20261203，二进制 a29f8919，旋转关联保持补丁已提交）旋转 best 89.41 / mean 89.03，最终加权 88.01（弱平移）/ demo 88.92，<b>已冻结、配对 A/B 通过</b>。</div>
       </div>
 
       <div class="card">
@@ -1567,10 +1567,10 @@ footer .foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size
         <div class="chart-legend" style="margin-top:8px">
           <span><i style="background:#22D3EE"></i>模型 A</span>
           <span><i style="background:#F59E0B"></i>模型 B</span>
-          <span><i style="background:#34D399"></i>Q 层（未冻结）</span>
+          <span><i style="background:#34D399"></i>Q 层（已冻结·最终版）</span>
           <span class="muted">11-27 及更早含 QF 漏计，不可与修复后相减</span>
         </div>
-        <p class="small muted" style="margin-top:8px">Round24 是命中判定修复后的上一版；清洁批次与 live 是当前 P 层；Q 层 89.5 取“88.8–90.4”估计区间的中值，未冻结、未复验。A 的官方正式口径取清洁区间 87.1–88.6，不用 Q 层估计值对外报分。</p>
+        <p class="small muted" style="margin-top:8px">Round24 是上一版；清洁批次与 live 是 P 层；Q 层（旋转关联保持）已冻结在 final-20261203，最终复验旋转 89.40 best / 88.66 mean，A 最终加权 88.01（弱平移会话）/ demo 88.92；正式口径以最终版第 12 章为准。</p>
       </div>
       <div class="grid g2">
         <div class="card">
@@ -1623,7 +1623,7 @@ footer .foot-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size
               <thead><tr><th>层</th><th>版本</th><th>成绩</th><th>性质</th></tr></thead>
               <tbody>
                 <tr><td><b>P 层</b>（主报告/live）</td><td class="mono-sm">b1190de2 + d836831e + 5741cf3f</td><td>A 88.61、B 86.97；A 清洁批次 88.59/87.11/88.61</td><td>可正式引用</td></tr>
-                <tr><td><b>Q 层</b>（当前工作区）</td><td class="mono-sm">a29f8919（补丁未提交）</td><td>A 旋转 89.41 best / 89.03 mean；加权估计 88.8–90.4</td><td class="warn">未冻结 / 未复验</td></tr>
+                <tr><td><b>Q 层</b>（final-20261203 冻结）</td><td class="mono-sm">a29f8919（已提交 e836374）</td><td>A 旋转 89.41 best / 89.03 mean；最终加权 88.01–90.4</td><td class="ok">已冻结 / 配对 A/B 通过</td></tr>
                 <tr><td>历史</td><td class="mono-sm">11-27 及更早（QF 未修）</td><td>A 75.11 / B 75.91</td><td class="bad">不可与修复后混表</td></tr>
                 <tr><td>上一版</td><td class="mono-sm">Round24 10a4cc37</td><td>A 84.03 / B 83.08</td><td>可比，作演进</td></tr>
               </tbody>
@@ -1992,7 +1992,7 @@ var FLASHCARDS = [
   {q:'IPPE 双解怎么选？', a:'RMSE + 安装法线先验（期望 n_z=−0.2588，即 15° 安装角）+ 上一位姿连续性；重投影门限 3 px。', e:'runtime:928-957；离线斜视错支约 19–22%。', tag:'模型 A'},
   {q:'网格 LM 精修解决什么问题？', a:'minAreaRect 的 AABB 端点与真实 3D 灯条网格端点有系统差；用 PnP 位姿作种子投影真实网格、做 8+2 维残差 LM。10 次迭代后处理 p50 17→10–11 ms 且四项不劣。', e:'runtime:152-263；11-27 旧组合下曾旋转 −5.9，代码组合变了结论翻转。', tag:'模型 A'},
   {q:'四槽位多锚点关联解决什么？', a:'换板瞬间单锚点关联必失败→lose→从图像中心重捕；用“匀速预测 + 四槽位预测”共 5 个锚点，换板变成换槽位。rotation_used 71.2%→73.0%。', e:'runtime:836-851；round24 §2.2。', tag:'模型 A'},
-  {q:'关联失败保持补丁（Q 层）的机制与效果？', a:'旋转 valid + 物理包线合理 + 运动类型兼容 + 距上次观测≤0.40 s 时不 lose，改走 coast；控制占空 92.1%→98.3%、中断 66 段/4.3 s→19 段/1.06 s、旋转 Δmean +4.97，命中率升到 99.9%。', e:'20261202_rot_assoc_keep.patch；未提交、未冻结。', tag:'模型 A'},
+  {q:'关联失败保持补丁（Q 层）的机制与效果？', a:'旋转 valid + 物理包线合理 + 运动类型兼容 + 距上次观测≤0.40 s 时不 lose，改走 coast；控制占空 92.1%→98.3%、中断 66 段/4.3 s→19 段/1.06 s、旋转 Δmean +4.97，命中率升到 99.9%。', e:'20261202_rot_assoc_keep.patch；已随 final-20261203 提交并冻结。', tag:'模型 A'},
   {q:'旋转/换板帧为什么“只更新不输出”？', a:'换板 0.2–0.4 m 的跳变会被卡尔曼平滑成“两块板之间”；曾使旋转估计器有效率 98%→33%、0 发。', e:'runtime:1204-1217；round13 §6.6.1。', tag:'模型 A'},
   {q:'运动模型库怎么在线选模型？', a:'每 2 帧对 4 个模型拟合，用“200 ms 前数据预测当前观测”的误差做 EMA；误差≤80 mm 且 小于 0.8×匀速才采用，20% 相对滞回，0.2 s 预测偏离当前 >1 m 回退匀速。', e:'motion_predictor.cpp:519-655；正弦验证误差约 1 cm vs 匀速 4.5 cm。', tag:'模型 A'},
   {q:'整车旋转模型估计哪些量？', a:'转轴 C、半径 R（nominal 0.21 m）、角速度 ω、相位 φ、四槽位高度；用板心方位角 sinφ=Δ·d0/R 拟合，ω 网格搜索 + 4 轮截尾 LS + 物理预筛 + 450 ms latch。', e:'rotation_model.cpp:140-786；离线 window_valid 88.4%→94.0%。', tag:'模型 A'},
@@ -2048,7 +2048,7 @@ var QUIZ = [
   {q:'关于仿真器 QF（QueryFailure）修复，正确说法是？', o:['是仿真器命中判定 bug，属环境修复，前后不可混表','是我们改了判定规则提分','是算法优化，可以直接与修复前相减','是网络精度问题'], a:0, x:'QF 修复后 QF 104→0、面板命中 64.7%→91.0%、DPS 50→70；修复前后绝对 DPS 不可相减，对所有人同向下移。', tag:'性能数据'},
   {q:'“B 的 88.90”是什么？', o:['跨轮拼装得到的乐观上界，非官方口径','官方单会话成绩','live 复测成绩','Q 层补丁后的成绩'], a:0, x:'B 88.90 由 near/far 取 ab 批、trans/rot 取 ab2 批拼成；官方口径是完整批 85.36 / live 86.97。', tag:'数据口径'},
   {q:'评估报告摘要 A 87.6–88.6 的问题出在？', o:['把 near/far/translation 与 rotation 跨轮互换，拼成伪会话','P90 假设过高','把 mean 当 best','仿真器版本不同'], a:0, x:'原始归档显示 r1 88.59 / r2 87.11 / live 88.61；报告的两个“会话”是跨轮混合。', tag:'数据口径'},
-  {q:'Q 层旋转补丁（关联失败保持）的正确描述是？', o:['A 旋转 89.41 best / 89.03 mean，但未冻结、未复验','已冻结的正式成绩','使 A 加权达到 95','对所有场景都有 +5 DPS'], a:0, x:'补丁在旋转 A/B 上 Δbest +3.48 / Δmean +4.97、控制占空 98.3%，已冻结在 final-20261203；正式分仍取决于 P90。', tag:'数据口径'},
+  {q:'Q 层旋转补丁（关联失败保持）的正确描述是？', o:['A 旋转 89.41 best / 89.03 mean，已冻结且配对 A/B 通过','只是论文里的方案，没有实现','使 A 加权达到 95','对所有场景都有 +5 DPS'], a:0, x:'补丁在旋转 A/B 上 Δbest +3.48 / Δmean +4.97、控制占空 98.3%，已冻结在 final-20261203；正式分仍取决于 P90。', tag:'数据口径'},
   {q:'为什么 PnP 用 IPPE 会得到两个解？', o:['共面 4 点在透视下存在镜像二义性','因为用了迭代法','因为相机畸变','因为角点顺序错误'], a:0, x:'平面点集 PnP 有解析双解（镜像）；本项目用 RMSE + 法线先验 n_z=−0.2588 + 时序连续性选支。', tag:'课程知识'},
   {q:'“重投影误差很小”能说明什么？', o:['像点被很好地拟合，不能证明物点尺寸/位姿物理正确','位姿一定正确','相机标定一定正确','角点一定是物理顶点'], a:0, x:'低残差只说明拟合；物点尺寸错误、角点身份错误、标定错误都可能同时保持低残差。', tag:'课程知识'},
   {q:'Armor 四角点的固定顺序是？', o:['左上、右上、右下、左下','左上、左下、右下、右上','顺时针任意起点','TL、BL、BR、TR'], a:0, x:'本项目四角点顺序为左上、右上、右下、左下；网络训练标签顺序是 TL,BL,BR,TR，需 {0,3,2,1} 重排。', tag:'课程知识'},

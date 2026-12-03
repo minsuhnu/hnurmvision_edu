@@ -102,10 +102,10 @@
         <div class="chart-legend" style="margin-top:8px">
           <span><i style="background:#22D3EE"></i>模型 A</span>
           <span><i style="background:#F59E0B"></i>模型 B</span>
-          <span><i style="background:#34D399"></i>Q 层（未冻结）</span>
+          <span><i style="background:#34D399"></i>Q 层（已冻结·最终版）</span>
           <span class="muted">11-27 及更早含 QF 漏计，不可与修复后相减</span>
         </div>
-        <p class="small muted" style="margin-top:8px">Round24 是命中判定修复后的上一版；清洁批次与 live 是当前 P 层；Q 层 89.5 取“88.8–90.4”估计区间的中值，未冻结、未复验。A 的官方正式口径取清洁区间 87.1–88.6，不用 Q 层估计值对外报分。</p>
+        <p class="small muted" style="margin-top:8px">Round24 是上一版；清洁批次与 live 是 P 层；Q 层（旋转关联保持）已冻结在 final-20261203，最终复验旋转 89.40 best / 88.66 mean，A 最终加权 88.01（弱平移会话）/ demo 88.92；正式口径以最终版第 12 章为准。</p>
       </div>
       <div class="grid g2">
         <div class="card">
@@ -158,7 +158,7 @@
               <thead><tr><th>层</th><th>版本</th><th>成绩</th><th>性质</th></tr></thead>
               <tbody>
                 <tr><td><b>P 层</b>（主报告/live）</td><td class="mono-sm">b1190de2 + d836831e + 5741cf3f</td><td>A 88.61、B 86.97；A 清洁批次 88.59/87.11/88.61</td><td>可正式引用</td></tr>
-                <tr><td><b>Q 层</b>（当前工作区）</td><td class="mono-sm">a29f8919（补丁未提交）</td><td>A 旋转 89.41 best / 89.03 mean；加权估计 88.8–90.4</td><td class="warn">未冻结 / 未复验</td></tr>
+                <tr><td><b>Q 层</b>（final-20261203 冻结）</td><td class="mono-sm">a29f8919（已提交 e836374）</td><td>A 旋转 89.41 best / 89.03 mean；最终加权 88.01–90.4</td><td class="ok">已冻结 / 配对 A/B 通过</td></tr>
                 <tr><td>历史</td><td class="mono-sm">11-27 及更早（QF 未修）</td><td>A 75.11 / B 75.91</td><td class="bad">不可与修复后混表</td></tr>
                 <tr><td>上一版</td><td class="mono-sm">Round24 10a4cc37</td><td>A 84.03 / B 83.08</td><td>可比，作演进</td></tr>
               </tbody>
