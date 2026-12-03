@@ -24,6 +24,13 @@
 - 补丁文件：`20261202_rot_assoc_keep.patch`
 - 回退：`git checkout round24-frozen-v1 -- src/lesson04_runtime.cpp` 后重新构建（或运行时设 `RM_ROT_ASSOC_KEEP=0`）。
 
+## 答辩/学习文档（2026-12-04 更新）
+
+- deliverables/RoboMaster自瞄系统全解析_答辩文档.docx / .pdf：**13 章、93 页**（新增“最终版导读”与第 13 章：最终版本/补丁/最终四项/DPS 上限/答辩改口清单），目录页码已重排。
+- deliverables/RoboMaster自瞄系统交互学习手册.html：新增第 12 节“最终冻结版（2026-12-04）”，侧栏/页脚数据口径全部更新。
+- deliverables/项目全解析_最终版导读.md：5 分钟速览版。
+- 所有文档以卷首导读与第 13 章为最终口径；第 1–12 章保留 12-03 前教学与分析。
+
 ## 验证结果
 
 **最终四项复验（2026-12-03 23:23–23:35，2 attempts × 20 s，best-of-2，无录屏）**
