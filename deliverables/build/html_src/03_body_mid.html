@@ -1,0 +1,350 @@
+
+  <!-- ============================ 04 动手实验室 ============================ -->
+  <section class="sec" id="s4" data-search-title="动手实验室 相机投影 弹道 提前量 旋转选板 卡尔曼 检测阈值">
+    <div class="sec-head">
+      <div class="num">04</div>
+      <div><h2>动手实验室</h2><p>六个可交互小实验：把公式变成能拖的滑块与能看的图。每个实验都能独立复现课程结论，参数默认值取当前代码口径。</p></div>
+    </div>
+    <div class="sec-body">
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 1</span><h3 style="margin:0">相机投影：fx、距离与像素尺寸</h3><span class="tag cyan">第三讲 / 第四讲</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="control"><div class="lab"><span>焦距 fx（px）</span><b id="vProjFx">1303.7</b></div><input type="range" id="projFx" min="400" max="2400" step="1" value="1303.7" aria-label="相机焦距 fx"></div>
+            <div class="control"><div class="lab"><span>目标距离 Z（m）</span><b id="vProjZ">4.5</b></div><input type="range" id="projZ" min="1" max="12" step="0.1" value="4.5" aria-label="目标距离"></div>
+            <div class="control"><div class="lab"><span>装甲板宽度 W（m）</span><b id="vProjW">0.1258</b></div><input type="range" id="projW" min="0.05" max="0.30" step="0.001" value="0.1258" aria-label="装甲板宽度"></div>
+            <div class="readout">
+              <div class="cell"><span>像素宽</span><b id="projPxW" class="cy">—</b></div>
+              <div class="cell"><span>像素高</span><b id="projPxH" class="cy">—</b></div>
+              <div class="cell"><span>水平 FOV</span><b id="projFov" class="or">—</b></div>
+              <div class="cell"><span>1 px 对应</span><b id="projPxM" class="gr">—</b></div>
+            </div>
+            <div class="lab-tip">仿真内参 fx=fy=1303.675、cx=720、cy=540、图像 1440×1080、零畸变。远静止 6 m 时小板只有约 27 px 宽、灯条仅 11–13 px——这是“远距检测难”的几何原因。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvProj" aria-label="相机投影示意图：像素平面上的装甲板大小随 fx 与距离变化"></canvas></div>
+            <div class="readout">
+              <div class="cell"><span>板占画面宽度</span><b id="projRatio" class="cy">—</b></div>
+              <div class="cell"><span>板中心像素偏差</span><b id="projCenter" class="or">—</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 2</span><h3 style="margin:0">弹道解算：θ、t_f 与下坠量</h3><span class="tag orange">第五讲</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="control"><div class="lab"><span>弹速 v0（m/s）</span><b id="vBallV0">25.0</b></div><input type="range" id="ballV0" min="10" max="40" step="0.5" value="25" aria-label="弹速"></div>
+            <div class="control"><div class="lab"><span>水平距离 d（m）</span><b id="vBallD">3.0</b></div><input type="range" id="ballD" min="1" max="10" step="0.1" value="3" aria-label="水平距离"></div>
+            <div class="control"><div class="lab"><span>相对炮口高度 h（m）</span><b id="vBallH">0.00</b></div><input type="range" id="ballH" min="-1" max="2" step="0.05" value="0" aria-label="相对炮口高度"></div>
+            <div class="readout">
+              <div class="cell"><span>低伸解 θ</span><b id="ballTheta" class="cy">—</b></div>
+              <div class="cell"><span>飞行时间 t_f</span><b id="ballTf" class="cy">—</b></div>
+              <div class="cell"><span>下坠量 ½g t_f²</span><b id="ballDrop" class="or">—</b></div>
+              <div class="cell"><span>判别式 Δ</span><b id="ballDelta" class="gr">—</b></div>
+            </div>
+            <div class="note small" id="ballStatus" style="margin-bottom:0">—</div>
+            <div class="lab-tip">下坠量大于小板高度（约 5.96 cm）时，“瞄哪打哪”必然打低。改变 h 为正（靶更高）或 v0 变小，会更早出现无解。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvBall" aria-label="弹道抛物线示意图：抛物线、瞄准线与靶位"></canvas></div>
+            <div class="readout">
+              <div class="cell"><span>高抛解 θ₂</span><b id="ballTheta2" class="or">—</b></div>
+              <div class="cell"><span>t_f 迭代收敛</span><b id="ballIter" class="gr">—</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 3</span><h3 style="margin:0">提前量：移动靶、延迟与脱靶量</h3><span class="tag orange">第五讲 / 闭环</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="chip-row">
+              <button class="chip active" data-lead-mode="lead">有提前量</button>
+              <button class="chip" data-lead-mode="nolead">无提前量</button>
+            </div>
+            <div class="control"><div class="lab"><span>目标峰值速度（m/s）</span><b id="vLeadSpeed">1.00</b></div><input type="range" id="leadSpeed" min="0.2" max="1.6" step="0.05" value="1.0" aria-label="目标峰值速度"></div>
+            <div class="control"><div class="lab"><span>图像年龄 + 解算延迟（ms）</span><b id="vLeadLat">45</b></div><input type="range" id="leadLat" min="0" max="120" step="5" value="45" aria-label="延迟"></div>
+            <div class="readout">
+              <div class="cell"><span>命中时刻偏差</span><b id="leadErr" class="cy">—</b></div>
+              <div class="cell"><span>半板宽判据</span><b id="leadHalf" class="gr">6.3 cm</b></div>
+              <div class="cell"><span>判定</span><b id="leadStatus" class="gr">—</b></div>
+            </div>
+            <div class="lab-tip">靶做正弦往复（幅值 0.5 m、ω=2 rad/s，峰值 1.0 m/s），飞行时间 4.5 m / 25 m/s ≈ 0.18 s。“无提前量”= 用观测位置直接打；“有提前量”= 按观测延迟 + 飞行时间外推。把延迟从 0 拉到 45 ms，可看到无提前量的误差如何从“偶发脱靶”变成“系统性打偏”。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvLead" aria-label="移动靶提前量示意动画：靶位、瞄准点与偏差"></canvas></div>
+            <div class="readout">
+              <div class="cell"><span>观测横向位置</span><b id="leadObs" class="cy">—</b></div>
+              <div class="cell"><span>命中时刻真实位置</span><b id="leadReal" class="or">—</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 4</span><h3 style="margin:0">旋转靶选板：ω、相位与迟滞</h3><span class="tag green">第四讲 / 本项目核心</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="control"><div class="lab"><span>角速度 ω（rad/s）</span><b id="vRotW">2.0</b></div><input type="range" id="rotW" min="0.5" max="4" step="0.1" value="2" aria-label="旋转角速度"></div>
+            <div class="control"><div class="lab"><span>当前相位 φ（°）</span><b id="vRotPhase">0</b></div><input type="range" id="rotPhase" min="0" max="360" step="1" value="0" aria-label="当前相位"></div>
+            <div class="control"><div class="lab"><span>命中提前量（ms）</span><b id="vRotLead">220</b></div><input type="range" id="rotLead" min="0" max="400" step="10" value="220" aria-label="命中提前量"></div>
+            <label class="check-item" style="margin-top:4px"><input type="checkbox" id="rotHyst" checked> <span class="ck-text">开启选板迟滞 0.10（当前板比最优板更正对 0.10 以上才换）</span></label>
+            <div class="readout" style="margin-top:4px">
+              <div class="cell"><span>0° 板 facing</span><b id="rotF0" class="cy">—</b></div>
+              <div class="cell"><span>90° 板 facing</span><b id="rotF90" class="cy">—</b></div>
+              <div class="cell"><span>180° 板 facing</span><b id="rotF180" class="cy">—</b></div>
+              <div class="cell"><span>270° 板 facing</span><b id="rotF270" class="cy">—</b></div>
+            </div>
+            <div class="readout">
+              <div class="cell"><span>命中时刻最优板</span><b id="rotBest" class="gr">—</b></div>
+              <div class="cell"><span>实际选中（迟滞）</span><b id="rotPick" class="or">—</b></div>
+              <div class="cell"><span>每圈换板次数</span><b id="rotSwitch" class="cy">—</b></div>
+            </div>
+            <div class="lab-tip">四块板间隔 90°，所以“最正对”的 facing 永远 ≥0.707——这正是 fire_min_facing=0.5 恒真、只能靠迟滞与云台到位约束的原因。迟滞 0.10 约 6°，代价是换板延后，收益是瞄点不来回跳。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvRot" aria-label="旋转靶俯视图：四块板、法线、命中时刻选择"></canvas></div>
+            <div class="note small" style="margin:8px 0 0">换板周期 = 90° / ω。ω=2 rad/s 时约 0.785 s，而命中提前量约 0.29 s，二者同量级——逐板跟踪永远处在“刚重建速度”的暂态，这正是整车旋转模型（转轴 C、半径 R、ω、相位 φ、四槽位高度）要解决的问题。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 5</span><h3 style="margin:0">卡尔曼 / α-β：深度噪声为什么不能当速度</h3><span class="tag violet">第四讲 / 抗噪</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="chip-row">
+              <button class="chip active" data-filter-traj="sine">正弦轨迹</button>
+              <button class="chip" data-filter-traj="cv">匀速轨迹</button>
+            </div>
+            <div class="control"><div class="lab"><span>测量噪声 σ（m）</span><b id="vFilterNoise">0.35</b></div><input type="range" id="filterNoise" min="0.01" max="0.6" step="0.01" value="0.35" aria-label="测量噪声标准差"></div>
+            <div class="control"><div class="lab"><span>α-β 的 α（β=0.02）</span><b id="vFilterAlpha">0.35</b></div><input type="range" id="filterAlpha" min="0.05" max="0.9" step="0.01" value="0.35" aria-label="alpha 增益"></div>
+            <div class="row"><button class="btn small" id="filterRerun">重新生成一段</button><button class="btn small ghost" id="filterReset">恢复默认</button></div>
+            <div class="readout">
+              <div class="cell"><span>raw 位置 RMSE</span><b id="fRawRmse" class="rd">—</b></div>
+              <div class="cell"><span>α-β 位置 RMSE</span><b id="fAbRmse" class="or">—</b></div>
+              <div class="cell"><span>KF 位置 RMSE</span><b id="fKfRmse" class="gr">—</b></div>
+              <div class="cell"><span>raw 速度 RMSE</span><b id="fRawVel" class="rd">—</b></div>
+              <div class="cell"><span>KF 速度 RMSE</span><b id="fKfVel" class="gr">—</b></div>
+            </div>
+            <div class="lab-tip">把 σ 拉到 0.35 m（真实深度噪声）再看 raw 速度：相邻帧差分会被放大到 2–6 m/s，而真实峰值只有 1 m/s。工程解法：各向异性 R（横向 20 mm / 深度 350 mm）+ 横向新息门控，深度方向只信滤波后的慢变化。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvFilter" aria-label="滤波对比图：真实轨迹、带噪观测、α-β、卡尔曼"></canvas></div>
+            <div class="chart-legend" style="margin-top:8px">
+              <span><i style="background:#34D399"></i>真实轨迹</span>
+              <span><i style="background:#F87171"></i>raw 观测</span>
+              <span><i style="background:#F59E0B"></i>α-β</span>
+              <span><i style="background:#22D3EE"></i>各向异性 KF（1D 简化）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab">
+        <div class="lab-head"><span class="lab-no">LAB 6</span><h3 style="margin:0">检测阈值与比例门限：候选框与伪配对</h3><span class="tag cyan">第三讲</span></div>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <div class="control"><div class="lab"><span>差分阈值</span><b id="vDetThr">70</b></div><input type="range" id="detThr" min="0" max="200" step="1" value="70" aria-label="差分阈值"></div>
+            <div class="control"><div class="lab"><span>跨板比例门限 bar_h</span><b id="vDetRatio">3.0</b></div><input type="range" id="detRatio" min="2.6" max="4.2" step="0.05" value="3.0" aria-label="跨板比例门限"></div>
+            <div class="readout">
+              <div class="cell"><span>检出灯条</span><b id="detBars" class="cy">—</b></div>
+              <div class="cell"><span>有效配对</span><b id="detPairs" class="gr">—</b></div>
+              <div class="cell"><span>伪配对</span><b id="detFalse" class="rd">—</b></div>
+              <div class="cell"><span>比例门限生效</span><b id="detGate" class="or">—</b></div>
+            </div>
+            <div class="lab-tip">这是“合成示意”，不是真实检测器：两块板相邻、中间有辉光。阈值越低，灯条被辉光拉长，跨板 bar_h 缩小并可能落进 1.2–4.5 的合法区间形成伪配对；比例门限 3.0 负责把它拒掉，但只在平均灯条长度 ≥14 px 时可信。把比例门限往上调，可以看到被拒绝的跨板配对重新变成红色伪配对。<br>真实数据：跨板伪配对让 38.6% 跟踪帧锁在伪板心；全局最优配对把旋转误检率 24.14%→1.38%。</div>
+          </div>
+          <div class="lab-side">
+            <div class="canvas-wrap tall"><canvas id="cvDet" aria-label="检测阈值示意：合成装甲板、灯条候选框与配对线"></canvas></div>
+            <div class="readout">
+              <div class="cell"><span>最长伪配对 bar_h</span><b id="detMaxRatio" class="or">—</b></div>
+              <div class="cell"><span>提示</span><b id="detHint" style="font-size:12.5px">—</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================ 05 模型 A ============================ -->
+  <section class="sec" id="s5" data-search-title="模型 A OpenCV 差分 灯条 配对 角点 IPPE 关联 跟踪 旋转 弹道 代码地图">
+    <div class="sec-head">
+      <div class="num">05</div>
+      <div><h2>模型 A 详解：纯几何检测线</h2><p>点击步骤条，看每一步的机制、参数、失败分支与证据数字。模型 A 是无权重、零 CUDA 的纯 C++ 传统视觉线。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="card">
+        <h3>可点击流水线 <span class="tag cyan">10 步</span> <span class="tag orange">P 层 88.61 / Q 层旋转 89.4</span></h3>
+        <div class="pipe" id="pipeSteps" role="tablist" aria-label="模型 A 流水线步骤"></div>
+        <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
+        <div class="lab-tip">数值口径：P 层（b1190de2 + d836831e + 5741cf3f）A = 90.89 / 90.90 / 89.41 / 85.43，加权 88.61；Q 层（当前工作区 a29f8919，旋转关联保持补丁未提交）旋转 best 89.41 / mean 89.03，加权估计 88.8–90.4，<b>未冻结、未复验</b>。</div>
+      </div>
+
+      <div class="card">
+        <h3>代码地图：每一层在哪个文件</h3>
+        <div class="table-wrap">
+          <table class="table" style="min-width:680px">
+            <thead><tr><th>环节</th><th>文件:位置</th><th>职责</th><th>关键参数</th></tr></thead>
+            <tbody>
+              <tr><td>收图/反馈</td><td class="mono-sm">lessons/lesson02_io.cpp:76-137、178-319</td><td>ROS Image → SensorData；poses_ 队列；pose_at 插值</td><td>新鲜度 500 ms；外推 ≤30 ms</td></tr>
+              <tr><td>处理线程</td><td class="mono-sm">src/realtime_processor.cpp:25-38、132-144</td><td>单槽 pending_；检测入口；异常 fail-closed</td><td>overwritten 计数</td></tr>
+              <tr><td>差分与灯条</td><td class="mono-sm">lessons/lesson03_detection.cpp:671-791、402-607</td><td>B−R/R−B、阈值、轮廓、minAreaRect、配对</td><td>阈值 70/40；长宽比 2.6–35</td></tr>
+              <tr><td>全局配对</td><td class="mono-sm">lesson03_detection.cpp:304-400</td><td>子集 DP 最大权匹配；旋转帧 hint 开启</td><td>权值 conf−0.45；n≤18</td></tr>
+              <tr><td>PnP</td><td class="mono-sm">lessons/lesson04_tracking.cpp:215-307</td><td>IPPE 双解、校验、选解、CENTER 变换</td><td>RMSE ≤3 px；n_z 先验 −0.2588</td></tr>
+              <tr><td>网格精修</td><td class="mono-sm">src/lesson04_runtime.cpp:152-263、1064-1108</td><td>真实灯条 3D 网格投影 + LM 10 次迭代</td><td>残差 8+2 维；RMSE ≤3 px</td></tr>
+              <tr><td>关联/选板</td><td class="mono-sm">runtime:830-910、911-1391</td><td>两遍选板；四槽位锚点；关联失败保持</td><td>门限 100 px；保持 ≤0.40 s</td></tr>
+              <tr><td>滤波/运动模型</td><td class="mono-sm">target_filter.cpp:45-97；motion_predictor.cpp:519-655</td><td>各向异性 KF；模型库在线验证</td><td>σ_lat 20 mm / σ_depth 350 mm</td></tr>
+              <tr><td>整车旋转</td><td class="mono-sm">rotation_model.cpp:140-786</td><td>方位角域拟合 C、R、ω、φ；latch 450 ms</td><td>ω∈[0.8,9]；R=0.21</td></tr>
+              <tr><td>弹道/火控</td><td class="mono-sm">lessons/lesson05_aiming.cpp:122-267</td><td>命中时刻预测、弹道迭代、pitch=25°−θ</td><td>≤30 次迭代；收敛 1 ms</td></tr>
+              <tr><td>发布</td><td class="mono-sm">src/main.cpp:343-407；lesson02_io.cpp:321-455</td><td>completion-wake + 每帧 republish + 50 ms keepalive</td><td>结果过期 &gt;150 ms 不发</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>模型 A 的三个“不”</h3>
+          <ul class="small">
+            <li><b>不用训练</b>：没有 mAP、没有权重；所有“A 的 mAP/准确率”都是编造。可说的是角点误差与检测覆盖率。</li>
+            <li><b>不依赖 GPU/CUDA</b>：纯 C++ + OpenCV，现场风险最低；处理 p50 8.5–9.6 ms。</li>
+            <li><b>不靠“更聪明的预测器”</b>：旋转提升来自检测/关联/控制占空，不是把模型换得更复杂。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>一句话覆盖模型 A</h3>
+          <p class="quote">“B−R 差分找灯条，配对成板，IPPE 双解 + 重投影 + 法线先验选解，网格 LM 精修，四槽位关联与各向异性卡尔曼维持状态；旋转靶用方位角域的整车模型（转轴/半径/ω/相位）替代逐板跟踪，最后弹道迭代 + 火控门控发布。” </p>
+          <div class="row"><span class="tag green">零权重</span><span class="tag green">零 CUDA</span><span class="tag cyan">59.8 fps（旋转）</span><span class="tag cyan">p99 16.06 ms</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 06 模型 B ============================ -->
+  <section class="sec" id="s6" data-search-title="模型 B Hybrid YOLO26n pose 网络契约 训练 部署 异步分类 兜底 为什么没赢">
+    <div class="sec-head">
+      <div class="num">06</div>
+      <div><h2>模型 B 详解：几何为主 + 网络兜底</h2><p>同一套后端，只换检测前端。B 的网络只出现在两处：异步编号/颜色分类（不参与控制）与旋转场景的全帧/ROI 兜底。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="card">
+        <h3>网络契约 <span class="tag cyan">不可改，C++ 按此解码</span></h3>
+        <div style="overflow-x:auto">
+          <svg viewBox="0 0 980 240" width="100%" height="240" role="img" aria-label="YOLO26n-pose 网络契约：640 输入、3 尺度、26 通道、4 关键点、14 类">
+            <defs><marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L0,6.4 L8,3.2 z" fill="rgba(34,211,238,.7)"></path></marker></defs>
+            <g font-family="Microsoft YaHei, sans-serif" font-size="11.5">
+              <rect x="8" y="86" width="112" height="60" rx="10" fill="rgba(34,211,238,.10)" stroke="rgba(34,211,238,.5)"></rect>
+              <text x="64" y="108" text-anchor="middle" fill="#22D3EE" font-size="12.5" font-weight="700">输入</text>
+              <text x="64" y="126" text-anchor="middle" fill="#C7D8EA">1×3×640×640</text>
+              <text x="64" y="140" text-anchor="middle" fill="#93A9C0">pad 114 / RGB /255</text>
+              <line x1="124" y1="116" x2="152" y2="116" stroke="rgba(34,211,238,.7)" stroke-width="1.5" marker-end="url(#arr2)"></line>
+              <rect x="158" y="70" width="150" height="92" rx="10" fill="rgba(15,43,76,.6)" stroke="rgba(120,180,220,.3)"></rect>
+              <text x="233" y="92" text-anchor="middle" fill="#E8F2FF" font-size="12.5" font-weight="700">YOLO26n-pose</text>
+              <text x="233" y="110" text-anchor="middle" fill="#C7D8EA">2.71M 参数</text>
+              <text x="233" y="126" text-anchor="middle" fill="#C7D8EA">6.4 GFLOPs（fuse 5.6）</text>
+              <text x="233" y="146" text-anchor="middle" fill="#93A9C0">363 层</text>
+              <line x1="312" y1="116" x2="340" y2="116" stroke="rgba(34,211,238,.7)" stroke-width="1.5" marker-end="url(#arr2)"></line>
+              <g>
+                <rect x="346" y="34" width="132" height="42" rx="8" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.45)"></rect>
+                <text x="412" y="52" text-anchor="middle" fill="#22D3EE" font-weight="700">stride 8 · 80×80</text>
+                <text x="412" y="68" text-anchor="middle" fill="#C7D8EA">1×26×80×80</text>
+                <rect x="346" y="96" width="132" height="42" rx="8" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.45)"></rect>
+                <text x="412" y="114" text-anchor="middle" fill="#22D3EE" font-weight="700">stride 16 · 40×40</text>
+                <text x="412" y="130" text-anchor="middle" fill="#C7D8EA">1×26×40×40</text>
+                <rect x="346" y="158" width="132" height="42" rx="8" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.45)"></rect>
+                <text x="412" y="176" text-anchor="middle" fill="#22D3EE" font-weight="700">stride 32 · 20×20</text>
+                <text x="412" y="192" text-anchor="middle" fill="#C7D8EA">1×26×20×20</text>
+              </g>
+              <line x1="482" y1="116" x2="510" y2="116" stroke="rgba(34,211,238,.7)" stroke-width="1.5" marker-end="url(#arr2)"></line>
+              <rect x="516" y="58" width="176" height="116" rx="10" fill="rgba(245,158,11,.08)" stroke="rgba(245,158,11,.45)"></rect>
+              <text x="604" y="80" text-anchor="middle" fill="#F59E0B" font-size="12.5" font-weight="700">26 通道解码</text>
+              <text x="604" y="100" text-anchor="middle" fill="#C7D8EA">4 box 距离（ltrb, stride 单位）</text>
+              <text x="604" y="118" text-anchor="middle" fill="#C7D8EA">14 类概率（已 sigmoid）</text>
+              <text x="604" y="136" text-anchor="middle" fill="#C7D8EA">8 关键点原始坐标</text>
+              <text x="604" y="156" text-anchor="middle" fill="#93A9C0">(raw+grid+0.5)×stride</text>
+              <line x1="696" y1="116" x2="724" y2="116" stroke="rgba(245,158,11,.7)" stroke-width="1.5" marker-end="url(#arr2)"></line>
+              <rect x="730" y="34" width="240" height="66" rx="10" fill="rgba(46,139,87,.10)" stroke="rgba(46,139,87,.5)"></rect>
+              <text x="850" y="56" text-anchor="middle" fill="#34D399" font-size="12.5" font-weight="700">4 关键点 = TL, BL, BR, TR</text>
+              <text x="850" y="76" text-anchor="middle" fill="#C7D8EA">训练标签顺序；C++ 按 {0,3,2,1}</text>
+              <text x="850" y="92" text-anchor="middle" fill="#C7D8EA">转成 TL/TR/BR/BL 四角点</text>
+              <rect x="730" y="112" width="240" height="66" rx="10" fill="rgba(46,139,87,.10)" stroke="rgba(46,139,87,.5)"></rect>
+              <text x="850" y="134" text-anchor="middle" fill="#34D399" font-size="12.5" font-weight="700">14 类 = 7 标签 × 2 颜色</text>
+              <text x="850" y="154" text-anchor="middle" fill="#C7D8EA">B1–B5 / BO / BS</text>
+              <text x="850" y="170" text-anchor="middle" fill="#C7D8EA">R1–R5 / RO / RS</text>
+              <text x="490" y="228" text-anchor="middle" fill="#6B8199">后处理：per-class NMS 0.45 + 几何门限（高≥2 px、宽高比 1.2–6.0、凸、面积≥4 px²）</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>训练数据与指标 <span class="tag orange">有缺陷，必须主动讲</span></h3>
+          <div class="table-wrap">
+            <table class="table" style="min-width:420px">
+              <thead><tr><th>权重</th><th>数据</th><th class="num">真实域 Pose mAP50</th><th>备注</th></tr></thead>
+              <tbody>
+                <tr><td>原课程 best.pt</td><td>真实域</td><td class="num">0.756</td><td>仿真域 recall 仅 2.51%</td></tr>
+                <tr><td>sim_only_v3</td><td>auto-gen 897/117</td><td class="num bad">0.012–0.065</td><td>灾难性遗忘</td></tr>
+                <tr><td>mixed_v1</td><td>real 2048 + sim 897</td><td class="num">0.780</td><td>真实域安全回退</td></tr>
+                <tr><td><b>final_v3（主交付）</b></td><td>real 2048 + 全帧 6238 + crop 4200</td><td class="num">0.725</td><td>仿真考核域专精；6/8 epoch，val=false</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="small" style="margin-top:8px">
+            <li><b>held-out</b>（后 20% 时间、无泄漏、IoU≥0.5）：旋转 recall <b>99.08%</b>（431/435），角点 mean/p50/p90 = 1.91/1.67/3.35 px；远静止 5.6 m 100%。</li>
+            <li><b>缺陷 1</b>：fraction=0.65 在 ultralytics 里按文件名排序取前缀，实际只训 6785 张，static/translation 全帧样本未进训练。</li>
+            <li><b>缺陷 2</b>：val=false，训练中无 held-out 监控，无法从曲线判断过拟合。</li>
+            <li><b>缺陷 3</b>：真实域 box 与关键点 bbox IoU 中位 0.484，55.5% 样本 &lt;0.5；约 13.5% 样本关键点顺序不一致。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>部署路径 <span class="tag cyan">CUDA worker / CPU ONNX</span></h3>
+          <div class="table-wrap">
+            <table class="table" style="min-width:420px">
+              <thead><tr><th>路径</th><th>实现</th><th>实测</th></tr></thead>
+              <tbody>
+                <tr><td>PyTorch CUDA worker（生产）</td><td>AF_UNIX + RMP1/RMR1；启动写 ready.json（weights_sha256）</td><td>服务端 6.0–6.6 ms；端到端约 8.4 ms</td></tr>
+                <tr><td>CPU ONNX（回退）</td><td>cv::dnn，按 stride 8/16/32 取输出</td><td class="bad">640 前向 150 ms（6.7 fps），闭环不可用</td></tr>
+                <tr><td>后端选择</td><td>RM_POSE_SOCKET 优先；否则 RM_POSE_MODEL</td><td>都没有 → pose_backend_configured=false</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note red small"><b>P0 现场陷阱</b>：scripts/run_realtime.sh 默认 --weights 指向 models/armor_pose.pt（不存在），会回退到仓库外旧课程权重（仿真域 recall≈2.5%）。用 B 必须显式 <code>--weights models/armor_pose_final_v3_best.pt</code> 并核对 ready.json 的 SHA。</div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>异步分类：网络不碰控制路径</h3>
+          <p class="small">控制路径：先跑几何 → 查 TTL 缓存（verified 2 s / rejected 300 ms）→ 未命中且颜色已知则投递后台单槽任务 → <b>立即返回几何结果</b>。worker 对最新一帧候选跑多尺度 crop（3.75/7.0/9.5/6.0），每帧预算 3 次 detect_pose；网络只投“数字”，颜色由实测 |B−R|≥25 决定。</p>
+          <div class="note small"><b>关键事实</b>：class_id / confidence 在关联、选板、开火中<b>没有任何消费者</b>——只影响预览与日志。异步化带来的 +2.44/+1.78/+2.71 mean DPS 来自“控制线程不再被推理阻塞”，不是“分类更准”。</div>
+        </div>
+        <div class="card">
+          <h3>NN 全帧兜底：五道门缺一不可</h3>
+          <ul class="small">
+            <li>① 几何整帧为空（result->armors 为空）；② 已有跟踪目标；③ 整车旋转模型 valid；④ rotation_streak ≥ 5；⑤ phase ≠ Lost；⑥ pose 后端可用。</li>
+            <li>full 模式：只保留板心落在“预测槽位像素门”（2.5 板宽夹 40–120 px）内的检测；ROI 模式只对最正对的前 2 个槽位裁图（half = clamp(2×板宽, 48, 160)）。</li>
+            <li>非旋转场景<b>结构性零行为变化</b>——这是“检测能力与系统安全解耦”的设计。</li>
+            <li>实测触发率：live 旋转约 900+ 次 / 2 attempts ≈ 20+/s（约 1/3 帧）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>为什么检测更强的 B 没有赢：因果链 <span class="tag red">同晚同二进制数据</span></h3>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn small" id="whyPrev" aria-label="上一步">← 上一步</button>
+          <button class="btn small primary" id="whyNext" aria-label="下一步">下一步 →</button>
+          <span class="small muted" id="whyProgress">1 / 6</span>
+        </div>
+        <div id="whyChain" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
