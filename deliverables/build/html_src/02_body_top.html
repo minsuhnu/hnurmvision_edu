@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboMaster 自瞄系统 · 交互式学习手册（第二阶段 + 双模型）</title>
+<meta name="description" content="单文件离线交互学习手册：课程第二至五讲、双模型 A/B、DPS 计算器、动手实验室、闪卡与题库、答辩训练。">
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<div class="progress-track" id="readProgress" aria-hidden="true"><i></i></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="打开或关闭左侧导航" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="#s0" aria-label="回到学习面板"><span class="logo" aria-hidden="true">RM</span><span class="brand-txt">自瞄系统 · 交互学习手册</span><small>第二阶段 + 双模型</small></a>
+  <div class="top-actions">
+    <button class="icon-btn" id="searchBtn" aria-label="打开全局搜索" aria-haspopup="dialog" aria-expanded="false">🔍 <span class="lbl">搜索</span></button>
+    <button class="icon-btn" id="themeBtn" aria-label="切换浅色或深色主题" aria-pressed="false">🌙 <span class="lbl">主题</span></button>
+    <button class="icon-btn" id="resetBtn" aria-label="重置全部学习进度">↺ <span class="lbl">重置</span></button>
+  </div>
+</header>
+
+<div class="search-panel" id="searchPanel" role="dialog" aria-label="全局搜索" aria-modal="false">
+  <div class="row">
+    <input type="text" id="globalSearch" placeholder="搜索章节、术语、创新点，例如：旋转 / 提前量 / P90 / IPPE" autocomplete="off" aria-label="搜索关键词">
+    <button class="btn small" id="searchClose" aria-label="关闭搜索">关闭</button>
+  </div>
+  <div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="章节导航">
+    <div class="side-progress">
+      <div class="ring">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+          <circle cx="28" cy="28" r="23" fill="none" stroke="rgba(120,180,220,.18)" stroke-width="5"></circle>
+          <circle id="sideRing" cx="28" cy="28" r="23" fill="none" stroke="var(--cyan)" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="144.5"></circle>
+        </svg>
+        <span id="sideRingText">0%</span>
+      </div>
+      <div class="meta"><b>总学习进度</b><span id="doneCount">0 / 13 章已读</span><br><span id="visitedHint">滚动阅读即自动记录</span></div>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <a href="#s0"><span class="idx">00</span>学习面板与使用指南</a>
+      <a href="#s1"><span class="idx">01</span>考核规则与 DPS 计算器</a>
+      <a href="#s2"><span class="idx">02</span>第二阶段知识地图</a>
+      <a href="#s3"><span class="idx">03</span>课程知识库（第二~五讲）</a>
+      <a href="#s4"><span class="idx">04</span>动手实验室（6 个）</a>
+      <a href="#s5"><span class="idx">05</span>模型 A · 传统视觉详解</a>
+      <a href="#s6"><span class="idx">06</span>模型 B · 混合网络详解</a>
+      <a href="#s7"><span class="idx">07</span>双模型对比与选型</a>
+      <a href="#s8"><span class="idx">08</span>性能数据与瓶颈</a>
+      <a href="#s9"><span class="idx">09</span>十二项创新点</a>
+      <a href="#s10"><span class="idx">10</span>答辩训练（脚本/闪卡/题库）</a>
+      <a href="#s11"><span class="idx">11</span>术语表与现场速查</a>
+      <a href="#s12"><span class="idx">12</span>最终冻结版（2026-12-04）</a>
+    </nav>
+    <div class="side-tip"><b>数据口径（最终版）</b>：以第 00 章导读与 12 章为准。A 最终复验 88.01（弱平移）/ demo 88.92 / 最好会话 90.4；B 88.76 / 87.95。Q 层补丁已冻结在 final-20261203。正式总分 = Σ w·min(DPS/P90, 1)，P90 未知，不能编分。</div>
+    <div class="side-foot">单文件 · 完全离线 · 无外部依赖<br>进度存于浏览器本地（rm_aim_ 前缀）</div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <main id="main">
+
+  <!-- ============================ 00 学习面板 ============================ -->
+  <section class="sec" id="s0" data-search-title="学习面板 使用指南 路线 进度 搜索">
+    <div class="sec-head">
+      <div class="num">00</div>
+      <div><h2>学习面板与使用指南</h2><p>三条学习路线 · 总进度环 · 今日推荐 · 全局搜索。先选一条路线，再按章节推进。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="hero">
+        <h1>答辩前，把“第二阶段知识 + 自己的双模型系统”一次学透</h1>
+        <p>这套手册与 Word 答辩文档配套：12 个章节、6 个动手实验室、50+ 闪卡、36 道自测题、26 项消融与完整数据口径。所有数字来自 2026-12-02 评估与原始 JSON 复核；交互组件全部离线运行，双击即可打开。</p>
+        <div class="stats">
+          <div><b>12</b><span>章节目录</span></div>
+          <div><b>6</b><span>动手实验室</span></div>
+          <div><b>56</b><span>答辩闪卡</span></div>
+          <div><b>36</b><span>自测题</span></div>
+          <div><b>72</b><span>术语条目</span></div>
+          <div><b>87.1–88.6</b><span>A 官方清洁区间</span></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <h3>总进度环 <span class="tag cyan">localStorage</span></h3>
+          <div class="row" style="gap:22px;align-items:center">
+            <div class="ring-big" aria-hidden="true">
+              <svg width="132" height="132" viewBox="0 0 132 132">
+                <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(120,180,220,.16)" stroke-width="10"></circle>
+                <circle id="bigRing" cx="66" cy="66" r="56" fill="none" stroke="var(--cyan)" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"></circle>
+              </svg>
+              <div class="val"><b id="bigRingText">0%</b><span>已读章节</span></div>
+            </div>
+            <div style="flex:1;min-width:200px">
+              <p class="small muted" style="margin-top:0">滚动到某一章即自动记为“已读”（显示进度环与导航对勾）。换电脑或清缓存会丢失，答题、闪卡、清单各自单独记录。</p>
+              <div class="row">
+                <button class="btn small" id="resetProgress2" aria-label="重置全部学习进度">重置全部进度</button>
+                <span class="tiny muted">键名前缀 rm_aim_</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card today-card">
+          <h3>今日推荐 <span class="tag orange">按日期轮换</span></h3>
+          <div class="rec" id="todayPick">正在生成推荐…</div>
+          <div class="rec" id="todayPick2" style="background:transparent;border-style:dashed"></div>
+          <div class="global-search">
+            <input type="text" id="panelSearch" placeholder="全局搜索：旋转模型 / QF / P90 / IPPE …" aria-label="全局搜索入口">
+            <button class="btn primary" id="panelSearchBtn">搜索</button>
+          </div>
+          <p class="tiny muted" style="margin:2px 0 0">搜索会同时命中章节、术语与创新点；也可按 <kbd>/</kbd> 直接打开搜索框。</p>
+        </div>
+      </div>
+
+      <div class="grid g3">
+        <div class="card route-card">
+          <div class="rt">30 分钟速览 <span class="dur">30 min</span></div>
+          <p class="small muted">适合只想过一遍“结论 + 口径”的场合。先把规则与成绩口径学死，其余按需展开。</p>
+          <ol>
+            <li><a href="#s1">01 考核规则与 DPS 计算器</a>：四项权重、P90 归一化</li>
+            <li><a href="#s2">02 知识地图</a>：五讲逻辑主线 5 分钟</li>
+            <li><a href="#s7">07 双模型对比</a>：A 计分、B 演示的原因</li>
+            <li><a href="#s8">08 性能数据</a>：清洁口径与三情景</li>
+            <li><a href="#s10">10 闪卡</a>：随机抽 10 张自测</li>
+          </ol>
+          <button class="btn small" data-route-start="s1">从这里开始</button>
+        </div>
+        <div class="card route-card">
+          <div class="rt">2 小时精读 <span class="dur">120 min</span></div>
+          <p class="small muted">答辩前一天系统过一遍：课程知识 + 两条模型的完整链路 + 数据归因。</p>
+          <ol>
+            <li><a href="#s3">03 课程知识库</a>：第二~五讲概念卡</li>
+            <li><a href="#s4">04 动手实验室</a>：投影/弹道/提前量/选板/滤波</li>
+            <li><a href="#s5">05 模型 A</a> 与 <a href="#s6">06 模型 B</a> 流水线</li>
+            <li><a href="#s9">09 创新点</a>：12 项逐张展开</li>
+            <li><a href="#s8">08 数据</a>：消融负结果与归因</li>
+            <li><a href="#s10">10 题库</a>：36 题全部做完</li>
+          </ol>
+          <button class="btn small" data-route-start="s3">从这里开始</button>
+        </div>
+        <div class="card route-card">
+          <div class="rt">答辩前 60 分钟 <span class="dur">60 min</span></div>
+          <p class="small muted">只做“会上被问到的”：数字口径、危险回答、演示脚本、现场检查。</p>
+          <ol>
+            <li><a href="#s11">11 关键数字速查</a>：10 分钟背完</li>
+            <li><a href="#s10">10 危险回答清单</a>：10 条替代说法</li>
+            <li><a href="#s10">10 演示脚本</a>：5 分钟/3 分钟/60 秒</li>
+            <li><a href="#s10">10 错题本</a>：只看错过的题</li>
+            <li><a href="#s11">11 现场检查清单</a>：逐项勾选</li>
+          </ol>
+          <button class="btn small" data-route-start="s11">从这里开始</button>
+        </div>
+      </div>
+
+      <div class="note cyan">
+        <b>使用约定</b>：正文数字统一采用“清洁口径”——A 官方区间 <b>87.1–88.6</b>（三次批次 88.59 / 87.11 / 88.61），B <b>85.4–87.0</b>（完整批 85.36 / live 86.97）。<b>Q 层补丁</b>（旋转 89.41、控制占空 98.3%、加权估计 88.8–90.4）一律标注“未冻结 / 未复验”，只能说“本机分段实测”，不能说“正式成绩”。每次看到条形图，先问自己：这是原始 DPS，还是分数？两者之间隔着同场 P90。
+      </div>
+      <div class="note">
+        <b>不要混表</b>：11-27 及更早的旋转分数含仿真器 QueryFailure（QF）漏计，不能与修复后相减；评估报告摘要里的 A 87.6–88.6 / B 86.9–87.0 是跨轮拼装，正文已用清洁口径替代——第 08 章有专门的“数据纠错”卡讲清来龙去脉。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 01 规则与 DPS 计算器 ============================ -->
+  <section class="sec" id="s1" data-search-title="考核规则 DPS 计算器 权重 归一化 P90 2次取高 崩溃">
+    <div class="sec-head">
+      <div class="num">01</div>
+      <div><h2>考核规则与 DPS 计算器</h2><p>四项权重、DPS/归一化公式、2 次取高与崩溃规则；拖动滑块，亲手把“原始 DPS”折算成“分数”。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="card">
+        <h3>先把规则背死 <span class="tag cyan">官方原文口径</span></h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>规则项</th><th>内容</th><th>答辩要点</th></tr></thead>
+            <tbody>
+              <tr><td>形式/日期</td><td>携个人电脑线下面试；暂定 12.5、12.6 两天</td><td>现场跑仿真 + 答辩，不是交报告</td></tr>
+              <tr><td>内容</td><td>基本功能（静止/平移/旋转靶）＋自由演示（可选）＋答辩</td><td>自由演示无官方权重，不能折算分数</td></tr>
+              <tr><td>四项与权重</td><td>静止近 <b>20</b>、静止远 <b>20</b>、平移中 <b>25</b>、旋转中 <b>35</b>（合计 100）</td><td>旋转权重最高，是真正的竞争变量</td></tr>
+              <tr><td>单项 DPS</td><td>统计时段内有效命中伤害总量 ÷ 统计时长；以仿真器计分面板为准</td><td>射频/单发伤害对所有考生一致</td></tr>
+              <tr><td>归一化</td><td>s<sub>i</sub> = min(DPS<sub>i</sub> / DPS<sub>ref,i</sub>, 1)，DPS<sub>ref</sub> = 同场全体考生该项 DPS 的 <b>90% 分位（P90）</b></td><td>超过参考值按满分；<b>P90 未知，考前不能算正式分</b></td></tr>
+              <tr><td>总分</td><td>S = Σ w<sub>i</sub>·s<sub>i</sub>，w = (20, 20, 25, 35)</td><td>100 分制，但每一项都被 P90 封顶</td></tr>
+              <tr><td>测试规则</td><td>每项 <b>2 次取高</b>；计分中不得手动干预云台/开火/参数；允许赛前改 YAML；崩溃可重启后用第二次机会</td><td>best 系统性高于 mean，答辩不能把 best 当期望值</td></tr>
+              <tr><td>顺序</td><td>先静止（近→远）、后平移、最后旋转</td><td>现场流程风险：先导面板再关窗</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><b>规则原例</b>（可直接引用）：中距旋转实测 DPS = 1.2、同场参考 DPS<sub>ref</sub> = 2.0 → s = 0.6 → 该项 21 分。注意这里的 1.2/2.0 是规则原文的量纲，不是本项目的 85/91 量级。</div>
+      </div>
+
+      <div class="card">
+        <h3>交互 DPS 计算器 <span class="tag orange">实时归一化</span> <span class="tag red">P90 未知，非正式分</span></h3>
+        <div class="lab-grid">
+          <div class="lab-side">
+            <h4 style="margin-top:0;color:var(--cyan);font-size:14px">① 四项原始 DPS</h4>
+            <div class="control"><div class="lab"><span>近静止（权重 20）</span><b id="vNear">90.89</b></div><input type="range" id="dpsNear" min="0" max="100" step="0.01" value="90.89" aria-label="近静止 DPS"></div>
+            <div class="control"><div class="lab"><span>远静止（权重 20）</span><b id="vFar">90.90</b></div><input type="range" id="dpsFar" min="0" max="100" step="0.01" value="90.90" aria-label="远静止 DPS"></div>
+            <div class="control"><div class="lab"><span>平移（权重 25）</span><b id="vTrans">89.41</b></div><input type="range" id="dpsTrans" min="0" max="100" step="0.01" value="89.41" aria-label="平移 DPS"></div>
+            <div class="control"><div class="lab"><span>旋转（权重 35）</span><b id="vRot">85.43</b></div><input type="range" id="dpsRot" min="0" max="100" step="0.01" value="85.43" aria-label="旋转 DPS"></div>
+            <h4 style="color:var(--cyan);font-size:14px">② 同场 P90 假设</h4>
+            <div class="controls-grid">
+              <div class="control"><div class="lab"><span>P90 近</span></div><input type="number" id="p90Near" min="10" max="100" step="0.1" value="91.4" aria-label="P90 近静止"></div>
+              <div class="control"><div class="lab"><span>P90 远</span></div><input type="number" id="p90Far" min="10" max="100" step="0.1" value="91.4" aria-label="P90 远静止"></div>
+              <div class="control"><div class="lab"><span>P90 平移</span></div><input type="number" id="p90Trans" min="10" max="100" step="0.1" value="90" aria-label="P90 平移"></div>
+              <div class="control"><div class="lab"><span>P90 旋转</span></div><input type="number" id="p90Rot" min="10" max="100" step="0.1" value="88" aria-label="P90 旋转"></div>
+            </div>
+            <div class="chip-row" style="margin-top:6px">
+              <button class="chip" data-preset="a-live">A 清洁 live</button>
+              <button class="chip" data-preset="a-clean">A 清洁 r1</button>
+              <button class="chip" data-preset="b-live">B live</button>
+              <button class="chip" data-preset="q-layer">Q 层（未冻结）</button>
+              <button class="chip" data-preset="s4">强竞争 P90（S4）</button>
+            </div>
+          </div>
+          <div class="lab-side">
+            <div class="readout" style="margin-top:0">
+              <div class="cell"><span>原始加权 DPS</span><b id="outRaw" class="cy">—</b></div>
+              <div class="cell"><span>归一化总分</span><b id="outScore" class="gr">—</b></div>
+              <div class="cell"><span>四项得分合计</span><b id="outPts" class="or">—</b></div>
+            </div>
+            <div class="table-wrap" style="margin-top:8px">
+              <table class="table" style="min-width:430px">
+                <thead><tr><th>项</th><th class="num">DPS</th><th class="num">P90</th><th class="num">s<sub>i</sub></th><th class="num">得分</th></tr></thead>
+                <tbody id="calcRows">
+                  <tr><td>近静止 (20)</td><td class="num" id="r1d">—</td><td class="num" id="r1p">—</td><td class="num" id="r1s">—</td><td class="num" id="r1x">—</td></tr>
+                  <tr><td>远静止 (20)</td><td class="num" id="r2d">—</td><td class="num" id="r2p">—</td><td class="num" id="r2s">—</td><td class="num" id="r2x">—</td></tr>
+                  <tr><td>平移 (25)</td><td class="num" id="r3d">—</td><td class="num" id="r3p">—</td><td class="num" id="r3s">—</td><td class="num" id="r3x">—</td></tr>
+                  <tr><td>旋转 (35)</td><td class="num" id="r4d">—</td><td class="num" id="r4p">—</td><td class="num" id="r4s">—</td><td class="num" id="r4x">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:10px">
+              <div class="small muted" style="margin-bottom:5px">相同 P90 假设下，各预设投影对比（原始 DPS → 归一化总分）</div>
+              <div class="bars" id="presetCompare"></div>
+            </div>
+            <div class="lab-tip">滑块的默认值 = A 线 12-02 live 四项（90.89 / 90.90 / 89.41 / 85.43，加权 88.61）。把 P90 调到 88 附近，可看到“强项封顶、弱项定输赢”的结构。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>公式推导：为什么分数被压到 95–100</h3>
+          <div class="formula">s<sub>i</sub> = min( DPS<sub>i</sub> / P90<sub>i</sub> , 1 )<br>S = 20·s<sub>近</sub> + 20·s<sub>远</sub> + 25·s<sub>平移</sub> + 35·s<sub>旋转</sub></div>
+          <p class="small">以 A 线 live、假设 S4（P90 = 91.4 / 91.4 / 90 / 88）为例：</p>
+          <ul class="small">
+            <li>近：min(90.89/91.4,1)×20 = 19.889</li>
+            <li>远：min(90.90/91.4,1)×20 = 19.891</li>
+            <li>平移：min(89.41/90,1)×25 = 24.836</li>
+            <li>旋转：min(85.43/88,1)×35 = 33.977</li>
+            <li>合计 <b class="hl-g">98.59</b>（同样 P90 下 B live = 96.7 量级）</li>
+          </ul>
+          <p class="small muted">这就是“原始加权 88.6 在 S4 下折 98.6 分”的来源：四项都接近 P90 时，总分被压到 95–100 的窄带里；真正拉开差距的是相对 P90 的位置，尤其是权重 35 的旋转。</p>
+        </div>
+        <div class="card">
+          <h3>三条硬推论 <span class="tag">数据支持</span></h3>
+          <ol class="small">
+            <li><b>强项再高边际收益趋零</b>：若静止两项已 ≥ P90，静止 DPS 从 91 提到 92 得 0 分；竞争变量是弱项（旋转）相对 P90 的位置。</li>
+            <li><b>DPS 与命中率的换算</b>：DPS = 10 × P(有控制) × P(未 QF) × P(几何命中) × (射频/10)。子弹免费、射频固定，开火门控只交换命中率与 DPS，<b>不能提高 DPS</b>。</li>
+            <li><b>2 次取高 ⇒ 报 best 必然偏乐观</b>：best-of-2 的期望约为 μ + 0.56σ（正态近似）。远静止 σ≈16.9，best 平均比 mean 高约 9.5 DPS；旋转 σ≈6.5，约 +3.6。</li>
+          </ol>
+          <div class="note red small"><b>物理上限</b>：10 Hz × 10 伤害 = 100 理论；考虑消息量化，实测射速 9.14–9.19 发/s，每项上限 <b>91.4–91.9 DPS</b>，四项全封顶加权约 <b>91.7</b>。所以“旋转 100 分”不可能出现。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 02 知识地图 ============================ -->
+  <section class="sec" id="s2" data-search-title="知识地图 五讲 第二讲 第三讲 第四讲 第五讲 输入 输出 核心矛盾">
+    <div class="sec-head">
+      <div class="num">02</div>
+      <div><h2>第二阶段知识地图</h2><p>五讲是一条数据处理流水线：定义边界 → 看见 → 定位与状态 → 打中 → 量化。点卡片跳到对应知识卡。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="card">
+        <h3>一条流水线串起五讲</h3>
+        <div style="overflow-x:auto">
+          <svg viewBox="0 0 980 132" width="100%" height="132" role="img" aria-label="五讲数据处理流水线示意">
+            <defs>
+              <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L0,6.4 L8,3.2 z" fill="rgba(34,211,238,.75)"></path></marker>
+            </defs>
+            <g font-family="Microsoft YaHei, sans-serif" font-size="12">
+              <rect x="8" y="30" width="150" height="66" rx="10" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.5)"></rect>
+              <text x="83" y="54" text-anchor="middle" fill="#22D3EE" font-size="13" font-weight="700">第二讲 · IO</text>
+              <text x="83" y="72" text-anchor="middle" fill="#C7D8EA">图像/姿态/弹速</text>
+              <text x="83" y="88" text-anchor="middle" fill="#93A9C0">时间对齐 · 安全门控</text>
+              <line x1="162" y1="63" x2="190" y2="63" stroke="rgba(34,211,238,.7)" stroke-width="1.6" marker-end="url(#arr)"></line>
+              <rect x="196" y="30" width="150" height="66" rx="10" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.5)"></rect>
+              <text x="271" y="54" text-anchor="middle" fill="#22D3EE" font-size="13" font-weight="700">第三讲 · 检测</text>
+              <text x="271" y="72" text-anchor="middle" fill="#C7D8EA">BGR → 4 角点</text>
+              <text x="271" y="88" text-anchor="middle" fill="#93A9C0">灯条几何 或 关键点网络</text>
+              <line x1="350" y1="63" x2="378" y2="63" stroke="rgba(34,211,238,.7)" stroke-width="1.6" marker-end="url(#arr)"></line>
+              <rect x="384" y="30" width="170" height="66" rx="10" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.5)"></rect>
+              <text x="469" y="54" text-anchor="middle" fill="#22D3EE" font-size="13" font-weight="700">第四讲 · 定位/跟踪</text>
+              <text x="469" y="72" text-anchor="middle" fill="#C7D8EA">PnP → 位置/速度</text>
+              <text x="469" y="88" text-anchor="middle" fill="#93A9C0">状态机 · 滤波 · 运动模型</text>
+              <line x1="558" y1="63" x2="586" y2="63" stroke="rgba(34,211,238,.7)" stroke-width="1.6" marker-end="url(#arr)"></line>
+              <rect x="592" y="30" width="170" height="66" rx="10" fill="rgba(245,158,11,.09)" stroke="rgba(245,158,11,.5)"></rect>
+              <text x="677" y="54" text-anchor="middle" fill="#F59E0B" font-size="13" font-weight="700">第五讲 · 预测/火控</text>
+              <text x="677" y="72" text-anchor="middle" fill="#C7D8EA">命中点 → yaw/pitch</text>
+              <text x="677" y="88" text-anchor="middle" fill="#93A9C0">弹道迭代 · 门控</text>
+              <line x1="766" y1="63" x2="794" y2="63" stroke="rgba(245,158,11,.7)" stroke-width="1.6" marker-end="url(#arr)"></line>
+              <rect x="800" y="30" width="172" height="66" rx="10" fill="rgba(46,139,87,.12)" stroke="rgba(46,139,87,.55)"></rect>
+              <text x="886" y="54" text-anchor="middle" fill="#34D399" font-size="13" font-weight="700">考核 · DPS</text>
+              <text x="886" y="72" text-anchor="middle" fill="#C7D8EA">面板伤害 / 时长</text>
+              <text x="886" y="88" text-anchor="middle" fill="#93A9C0">P90 归一化 → 总分</text>
+              <text x="490" y="18" text-anchor="middle" fill="#93A9C0" font-size="11.5">反馈回路：云台姿态 → poses_ 队列 → 按图像时间戳 slerp → 下一帧 imu_q</text>
+              <text x="490" y="122" text-anchor="middle" fill="#6B8199" font-size="11.5">顺序不能颠倒：没有对齐的姿态，PnP 会落在上一个云台姿态里；没有稳定角点，深度噪声会传进俯仰。</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="map-flow">
+        <button class="map-card" data-goto-tab="lesson2" data-goto-target="s3">
+          <div class="mc-top"><span class="mc-num">第二讲</span><span class="tag">边界</span></div>
+          <h4>IO 与实时系统</h4>
+          <div class="io"><b>输入</b>：图像、拍摄时刻、该时刻姿态、弹速<br><b>输出</b>：SensorData；Command</div>
+          <div class="conflict">核心矛盾：<b>快与对</b>——图像必须丢旧保新，姿态必须与曝光同刻，延迟会直接变成命中偏差。</div>
+          <div class="exam">考核：四项的启动/对齐/限位/退出都靠它</div>
+          <span class="map-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="map-card" data-goto-tab="lesson3" data-goto-target="s3">
+          <div class="mc-top"><span class="mc-num">第三讲</span><span class="tag">看见</span></div>
+          <h4>检测：从像素到装甲板</h4>
+          <div class="io"><b>输入</b>：cv::Mat（BGR）<br><b>输出</b>：vector&lt;Armor&gt;（4 角点、large、confidence）</div>
+          <div class="conflict">核心矛盾：<b>召回与误检</b>——阈值压低能看得见，但会把灯条、场地线配成伪装甲。</div>
+          <div class="exam">考核：四项的上游；旋转/远静止的上限由覆盖率决定</div>
+          <span class="map-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="map-card" data-goto-tab="lesson4" data-goto-target="s3">
+          <div class="mc-top"><span class="mc-num">第四讲</span><span class="tag">定位</span></div>
+          <h4>PnP、坐标与跟踪</h4>
+          <div class="io"><b>输入</b>：角点、内参、图像时刻姿态<br><b>输出</b>：Target（position / velocity，m、m/s）</div>
+          <div class="conflict">核心矛盾：<b>二义性与噪声</b>——4 点 PnP 有镜像双解；单目深度噪声 ±0.35 m 远大于横向 2 cm。</div>
+          <div class="exam">考核：平移/旋转预测的基础</div>
+          <span class="map-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="map-card" data-goto-tab="lesson5" data-goto-target="s3">
+          <div class="mc-top"><span class="mc-num">第五讲</span><span class="tag">打中</span></div>
+          <h4>预测、弹道与火控</h4>
+          <div class="io"><b>输入</b>：Target、时间戳、弹速<br><b>输出</b>：Command（绝对 yaw/pitch、control、shoot）</div>
+          <div class="conflict">核心矛盾：<b>补偿能力边界</b>——弹道只补偿可建模延迟，修不了错板、错解、错时间戳。</div>
+          <div class="exam">考核：四项 DPS 的直接决定层</div>
+          <span class="map-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="map-card" data-goto-tab="formula" data-goto-target="s3">
+          <div class="mc-top"><span class="mc-num">考核</span><span class="tag green">量化</span></div>
+          <h4>规则与分数</h4>
+          <div class="io"><b>输入</b>：四项 DPS、同场 P90<br><b>输出</b>：量化总分 + 非量化评价</div>
+          <div class="conflict">核心矛盾：<b>绝对 DPS 与相对排名</b>——分数由 P90 归一化，绝对值和分数之间隔着同场水平。</div>
+          <div class="exam">考核：w=(20,20,25,35)，2 次取高</div>
+        </button>
+      </div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>五讲速查</h3>
+          <div class="table-wrap">
+            <table class="table" style="min-width:420px">
+              <thead><tr><th>讲</th><th>核心问题</th><th>关键机制</th></tr></thead>
+              <tbody>
+                <tr><td>第二讲</td><td>输出什么、需要什么、如何长期稳定</td><td>Topic/Message/QoS、时间对齐、四件事、门控</td></tr>
+                <tr><td>第三讲</td><td>从图像里找出装甲板</td><td>差分/阈值/轮廓/配对；或关键点网络</td></tr>
+                <tr><td>第四讲</td><td>二维角点 → 三维位置/速度</td><td>针孔投影、PnP、坐标链、状态机、测速</td></tr>
+                <tr><td>第五讲</td><td>子弹到达时目标在哪、抬多少、何时开火</td><td>命中时刻预测、弹道二次方程、延迟补偿、火控</td></tr>
+                <tr><td>考核</td><td>怎么量化“自瞄好不好”</td><td>DPS、P90 归一化、加权总分、2 次取高</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>边界自检：别串讲</h3>
+          <ul class="small">
+            <li><b>第三讲只输出图像观测</b>：四角点 + 置信度；不含 PnP、不含 3D、不含弹道。</li>
+            <li><b>第四讲只输出目标状态</b>：位置/速度；含 PnP、坐标变换、状态机、测速/运动模型；不含弹道与开火门控。</li>
+            <li><b>第五讲只输出指令</b>：绝对 yaw/pitch + control/shoot；含命中预测、弹道、延迟补偿；选板在第四讲。</li>
+            <li>常见串讲：把“25° 零位”说成第四讲标定；把“延迟补偿”说成第四讲；把“IPPE 双解”说成第五讲；把“DPS”说成第三讲检测指标。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 03 课程知识库 ============================ -->
+  <section class="sec" id="s3" data-search-title="课程知识库 第二讲 第三讲 第四讲 第五讲 术语卡 公式 常见误区">
+    <div class="sec-head">
+      <div class="num">03</div>
+      <div><h2>课程知识库（第二~五讲）</h2><p>23 张概念卡：每张按“核心概念 / 公式与接口 / 常见误区 / 讲间边界”组织，可折叠，答辩时按需展开。</p></div>
+    </div>
+    <div class="sec-body">
+      <div class="tabs" role="tablist" aria-label="课程知识库分讲">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-lesson2" id="tabbtn-lesson2" data-tab="lesson2">第二讲 · IO 与时间</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-lesson3" id="tabbtn-lesson3" data-tab="lesson3">第三讲 · 检测</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-lesson4" id="tabbtn-lesson4" data-tab="lesson4">第四讲 · PnP 与跟踪</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-lesson5" id="tabbtn-lesson5" data-tab="lesson5">第五讲 · 预测与火控</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-formula" id="tabbtn-formula" data-tab="formula">公式速查</button>
+      </div>
+
+      <div class="tabpanel active" id="tab-lesson2" role="tabpanel" aria-labelledby="tabbtn-lesson2">
+        <details class="acc"><summary>ROS2 / DDS / QoS <span class="sum-tag">通信边界</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>ROS2 在 IPC 之上约定“Topic 名称 + Message 类型 + QoS 策略”，底层由 DDS 传输。Node 是“谁在通信”，Topic 是“哪条通道”，Message 是“传什么”。本项目三条通道：/image_raw（仿真器→程序，图像）、/vision_receive_data（仿真器→程序，yaw/pitch/roll、弹速、工作模式）、/vision_send_data（程序→仿真器，target_state、目标 yaw/pitch、距离）。</p>
+          <h5>公式与接口</h5><p><code>create_publisher&lt;T&gt;(topic, qos)</code>、<code>create_subscription&lt;T&gt;(topic, qos, callback)</code>；QoS 关键量：reliability（reliable / best_effort）、history（keep_last(N) / keep_all）、durability。处理跟不上时，keep_all 会让延迟随队列累积；keep_last(N) 的稳态是“只处理最新 N 条”。图像用 SensorDataQoS().keep_last(1)。</p>
+          <h5>常见误区</h5><p>① Topic 存在不代表能收到——还要 Domain ID、类型、QoS 兼容；② 图像没有“重传更可靠”的需求，自瞄要的是“现在”；③ ROS2 不是 DDS；④ publish() 是主动调用，订阅回调要由 Executor 调度。</p>
+          <h5>讲间边界</h5><p>第二讲只负责“收得到、时间对、发得出”，不做任何检测与解算。</p>
+        </div></details>
+
+        <details class="acc"><summary>图像与 IMU 时间戳：同刻同系 <span class="sum-tag">误差放大器</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>SensorData 四个字段：image（CV_8UC3、BGR、独立拥有像素内存）、timestamp（<b>图像拍摄/曝光时刻</b>，已从 ROS 时间映射到程序单调时钟）、imu_q（该时刻云台姿态四元数）、bullet_speed。图像与姿态必须同刻：云台转动时用“处理完的时刻”代替“拍摄时刻”，姿态就错了。代码把云台反馈转四元数压入 poses_ 队列（约 1 s），read() 时按图像 timestamp 做 slerp 插值；插值超 30 ms 或相邻姿态间隔 &gt;0.1 s 则整帧丢弃。</p>
+          <h5>公式</h5><p>image_age = now − timestamp；方向误差 ≈ ω·Δt。云台 2 rad/s、延迟 30 ms → 0.06 rad = 3.44°，3 m 处横向约 18 cm（小角近似，推断）。实测 image_age p50 约 35–40 ms，远大于教学口径的 8 ms。</p>
+          <h5>常见误区</h5><p>① 用最近一次 IMU 反馈代替曝光时刻姿态；② 把 ROS epoch 时间戳直接和 steady_clock 相减；③ 图像晚了就排队/重传；④ 把时间戳当日志字段——它是 PnP 与提前量的输入。</p>
+        </div></details>
+
+        <details class="acc"><summary>帧率 ≠ 延迟 <span class="sum-tag">第二讲必考</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>帧率描述吞吐（每秒处理多少帧），延迟描述单帧从曝光到指令输出经过多久。60 fps 只说明预算 16.7 ms/帧，不代表端到端延迟 16.7 ms；本项目处理 p50 8.5–9.6 ms，但 image_age p50 35–40 ms，历史全链路约 70.6 ms。提高帧率可能让单帧更快，也可能因为排队让延迟更大。</p>
+          <h5>公式与判据</h5><p>吞吐上限 ≈ 1/T_process；端到端 ≈ 曝光→read + read→解算 + 解算→发布。延迟补偿用的是“曝光到命中”的总时间，不是帧周期。</p>
+          <h5>常见误区</h5><p>把“60 fps 实时”说成“延迟 16 ms”；用帧率解释命中偏差。答辩时把 processing p50 与 image_age 分开报，才不会被追问穿。</p>
+        </div></details>
+
+        <details class="acc"><summary>IO 四件事与安全门控 <span class="sum-tag">Open/Read/Write/Close</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>IO 层只做四件事：Open（建 topic/参数/线程）、Read（取一帧图像 + 该时刻姿态 + 弹速，做新鲜度与时间戳校验）、Write（填 yaw/pitch/target_state/distance）、Close（停线程、释放资源）。最终是否发弹由 IO 层与仿真器/下位机共同决定：输入有效、AUTO_AIM、反馈新鲜、角度有限且在俯仰限位内、target_distance &gt; 0、allow_fire、gimbal_settled（实测角已收敛到本帧指令附近，且指令相对上一条无大跳变）。</p>
+          <h5>公式/门限</h5><p>|wrap(θ_meas − θ_cmd)| &lt; ε（yaw 0.016、pitch 0.007 rad）、|wrap(θ_cmd − θ_prev)| &lt; 0.05 rad；首帧没有上一条控制指令，不能开火。target_state：0 停止、1 控制不发射、2 控制并发射。</p>
+          <h5>常见误区</h5><p>① shoot=true 就一定发射（它只是请求）；② 门控越严命中率越高就越好（门控只交换命中率与 DPS，子弹免费、射频固定，掉一发期望伤害 &gt; 0，DPS 不升）；③ 只比“当前指令 vs 上一条”就够（还要比实测角）。</p>
+        </div></details>
+      </div>
+
+      <div class="tabpanel" id="tab-lesson3" role="tabpanel" aria-labelledby="tabbtn-lesson3">
+        <details class="acc"><summary>装甲板的视觉特征与灯条几何 <span class="sum-tag">第三讲起点</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>装甲板 = 受击判定面板，两侧各一条 LED 灯条。Armor 四角点顺序固定为左上、右上、右下、左下，来源是两条灯条最小外接矩形的长轴端点，<b>不是装甲板物理四角</b>。灯条需满足长宽比、长度、方向足够竖直；两条同色灯条按长度比、水平间距、竖向错位、方向夹角配对成板。当前 PnP 物点是“灯条中心线虚拟平面”：小板 0.1258 m × 0.0596 m、大板 0.2208 m × 0.0596 m。</p>
+          <h5>公式</h5><p>bar_h = 两灯条中心水平间距 / 平均灯条长；bar_v = 竖向错位 / 平均灯条长；alignment = 两灯条方向单位向量点积；confidence = length_ratio · alignment · (1 − bar_v)。理想 bar_h：小板 2.11、大板 3.70；阈值削短灯条后实测真实小板 2.35–2.8、跨板伪配对 3.2–3.8。</p>
+          <h5>常见误区</h5><p>① 四角点顺序可随意（顺序错会让 PnP 解出翻转/斜视位姿）；② 角点 = 物理角；③ 用框的像素宽度判大板（应使用比例）；④ 哪两块灯条近就先配——这正是跨板伪装甲的主要来源。</p>
+        </div></details>
+
+        <details class="acc"><summary>传统检测链路：差分 → 阈值 → 轮廓 → minAreaRect <span class="sum-tag">OpenCV 线</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>输入 CV_8UC3（BGR），split 后取 B−R 与 R−B 两个差分图，阈值 70（可配）；差分图只算一次，严格/兜底/ROI 三条路径共用。为什么差分：LED 单色高亮，通道差天然区分红蓝并压掉灰度背景；仿真零畸变，不做去畸变。随后轮廓 → minAreaRect 得灯条（长 ≥6 px、宽 ≥1 px、面积 ≥8 px²、长宽比 2.6–35、方向与竖直夹角 ≤30°），再配对成板。</p>
+          <h5>参数</h5><p>严格阈值 70；低阈值兜底 40（整帧空时连续 12 帧触发）；形态学被“长宽比 + 方向”门限替代以减少全图遍历；亚像素/粘连再分割默认关（闭环负结果）。</p>
+          <h5>常见误区</h5><p>① 阈值越低越好（会把场地虚线配成 0.5 m 外伪装甲，平移 86.8%→66.2%）；② 灯条端点就是角点真值（受辉光/平顶影响，需网格 LM 精修）；③ 形态学一定提升（本项目用几何门限替代）。</p>
+        </div></details>
+
+        <details class="acc"><summary>配对几何量与跨板伪配对 <span class="sum-tag">旋转第一杀手</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>配对判据：颜色一致、长度比 ≥0.5、横向比例 1.2–4.5、竖向错位 ≤0.5、方向对齐 ≥0.906（约 ±25°）。跨板伪配对抑制两层：① max_bar_ratio=3.0 且<b>只在平均灯条长度 ≥14 px 时生效</b>（6 m 远靶灯条 11–13 px，硬门限会误杀真板：远静止空检 0.8%→29.5%、开火率 98.5%→43.8%）；② 大板候选一律拒绝（三个考核靶全是小板）。</p>
+          <h5>证据</h5><p>跨板伪配对让 38.6% 跟踪帧锁在等效宽度 &gt;0.18 m 的伪板心；离线误检率 24.14%；比例+长度门控后近静止 47.85%→0。全局最优配对（旋转专属）把旋转误检 24.14%→1.38%、命中 94.08%→99.68%、Δbest +6.34。</p>
+          <h5>常见误区</h5><p>① 用“最近的两条灯条”配对（3 m 静止正面板会被拆散，开火率掉到 20%）；② 比例门限无条件生效（远靶小灯条长度被削短，会误杀真板）。</p>
+        </div></details>
+
+        <details class="acc"><summary>神经网络检测路线：YOLO26n-pose 契约 <span class="sum-tag">模型 B 的检测层</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>网络本体 YOLO26n-pose：640 输入、3 尺度（80/40/20）、每格 26 通道 = 4 box 距离 + 14 类概率 + 8 关键点坐标；14 类 = 7 标签 × 2 颜色（B1–B5/BO/BS、R1–R5/RO/RS）。训练标签关键点顺序 <b>TL, BL, BR, TR</b>，解码 (raw+grid+0.5)×stride，C++ 按 {0,3,2,1} 转成 TL/TR/BR/BL。后处理 per-class NMS 0.45 + 几何门限（高≥2 px、宽高比 1.2–6.0、凸、面积≥4 px²）。</p>
+          <h5>指标</h5><p>held-out 旋转 recall 99.08%（431/435）、角点 p50 1.67 px；远静止 100%；真实域 Pose mAP50：final_v3 0.725、mixed_v1 0.780。注意 A 线没有训练指标，任何“A 的 mAP”都是编造。</p>
+          <h5>常见误区</h5><p>① 把 mAP 当闭环能力；② 15 类/17 类的旧说法（本项目 14 类）；③ 关键点顺序直接猜（训练标签与 C++ 解码顺序不同，必须按契约转换）。</p>
+        </div></details>
+
+        <details class="acc"><summary>检测评价：别说“准确率” <span class="sum-tag">口径</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>面板没有“准确率”这个量。能说的是：运行时检测帧占比（det&gt;0）、离线覆盖率（IoU 门限下）、held-out recall、角点误差（mean/p50/p90，px）、重投影 RMSE。检测覆盖率决定旋转/远静止上限，但不等于 DPS。</p>
+          <h5>本项目读数</h5><p>A 线 live det&gt;0：近 100% / 远 95.1% / 平移 89.5% / 旋转 77.0%；B 旋转 96.5%。A/B 的离线口径不同（A 无 ROI/跟踪，IoU≥0.25；B 严格 IoU≥0.5），<b>不能直接相减</b>。</p>
+          <h5>常见误区</h5><p>“检测准确率 99%”是本项目答辩的高危说法；应说“面板 DPS / 命中/发射 / 检测覆盖率 / 角点误差”，mAP 只用于 B 的检测层。</p>
+        </div></details>
+      </div>
+
+      <div class="tabpanel" id="tab-lesson4" role="tabpanel" aria-labelledby="tabbtn-lesson4">
+        <details class="acc"><summary>坐标系变换链：世界—云台—相机—像素 <span class="sum-tag">第四讲地基</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>像素系 u 右 v 下、原点左上；相机光学系 x 右 y 下 z 前；云台/IMU 稳定系 x 前 y 左 z 上；世界系是上电初始化的 IMU 稳定系（原点跟车走、轴方向不变）。链式：p_c → p_g → p_w → 投影像素。主程序用外参 camera_to_gimbal（R_cg、t_cg）与图像时刻 imu_q 做变换；瞄准原点按子弹出膛点（枪口）标定，而不是相机光心。</p>
+          <h5>公式</h5><p>p_g = R_cg·p_c + t_cg；p_w = R_wg·p_g；代码等价：R = imu_q.toRotationMatrix()·R_cg，p_w = R·p_c + imu_q·t_cg。t_camera2gimbal = (−0.0393, 0.0002, 0.0930) m。角度输出 yaw = atan2(y,x)；pitch = 25° − θ。</p>
+          <h5>常见误区</h5><p>① 世界系 = 场地坐标系；② 相机系与云台系混用；③ 只转不平移（漏枪口外参）；④ 给云台发增量角（丢一帧永久偏，必须发绝对角）。</p>
+        </div></details>
+
+        <details class="acc"><summary>相机内参、畸变与针孔投影 <span class="sum-tag">第三讲→第四讲</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>针孔模型把 X=[X,Y,Z] 投到归一化平面 (X/Z, Y/Z)，再经内参 K 映射到像素。K=[[fx,0,cx],[0,fy,cy],[0,0,1]]；fx/fy 像素/米，cx/cy 主点。畸变：径向（k1,k2,k3）与切向（p1,p2），OpenCV 顺序 [k1,k2,p1,p2,k3]。仿真内参 fx=fy=1303.6753236814714、cx=720、cy=540、D 全零、1440×1080；实车必须张正友标定，不能照抄仿真值。</p>
+          <h5>公式</h5><p>u = fx·X/Z + cx；v = fy·Y/Z + cy；反投影只有方向没有深度——单目必须靠已知尺寸/多点 PnP 拿距离。</p>
+          <h5>常见误区</h5><p>① 内参外参混用；② 仿真零畸变以为实车也零；③ 换分辨率只 resize 不改 K/主点；④ 标定一次永久有效；⑤ 低重投影误差就说明标定与物点尺寸都对。</p>
+        </div></details>
+
+        <details class="acc"><summary>刚体变换、四元数与欧拉角 <span class="sum-tag">姿态表示</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>位姿 = 位置 + 姿态。旋转矩阵 R 是 3×3 正交阵（RᵀR=I，det R=1），无万向锁但 9 个参数冗余；四元数 q=w+xi+yj+zk 紧凑、可插值、无万向锁；欧拉角直观但依赖顺序与内外旋，pitch 接近 ±90° 出现万向锁。齐次变换 T=[[R,t],[0,1]] 统一旋转平移；复合从右往左作用，顺序不可交换。代码用 Eigen::Quaterniond + slerp。</p>
+          <h5>公式</h5><p>v′ = q·v·q*；旋转向量 rvec 与 R 由 Rodrigues 互转；欧拉角与 R 转换必须说明顺序（如 R = Rz(yaw)·Ry(pitch)·Rx(roll)）。</p>
+          <h5>常见误区</h5><p>① 三个欧拉角数值一样就姿态一样；② 四元数不归一化（旋转会缩放/畸变）；③ 把 Rᵀ 当任意矩阵的逆；④ 用欧拉角做连续插值/滤波（跨 ±180° 跳变）。</p>
+        </div></details>
+
+        <details class="acc"><summary>PnP：DLT / EPnP / IPPE / 迭代法与 yaw 二义性 <span class="sum-tag">答辩高频</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>PnP 已知 n 组 3D 物点、2D 像点与内参，求物体→相机的 R、t。DLT 线性解（噪声敏感，常作初值）；EPnP 用 4 虚拟控制点；IPPE 对共面点集给解析解，通常返回两个镜像候选——本项目 4 个灯条端点共面，所以用 IPPE；迭代法需初值、常作精修。评价靠重投影误差。</p>
+          <h5>公式</h5><p>X_c = R·X_o + t；u_i = π(K,D,R,t,X_i)；RMSE = √((1/N)Σ‖π_i − u_i‖²)。yaw 二义性：斜视板接近正对时两解残差都小但 yaw 可能差上百/几十度；代码按“RMSE + 安装法线先验（n_z=−0.2588，即 15°）+ 上一帧位姿连续性”选解，重投影门限 3 px。</p>
+          <h5>常见误区</h5><p>① 重投影误差小就说明物理位姿对；② 搞反变换方向；③ 把灯条端点当物理顶点；④ “迭代法一定比 IPPE 准”（距离精度等价，差别在 yaw 双解）；⑤ 认为 4 点 PnP 唯一。</p>
+          <h5>本项目证据</h5><p>漏检/无候选时 fail-closed；联合支解离线错支 19–22%→2–3%，但闭环旋转 42.8→40.3，默认关——“解算不是瓶颈，选解才是”。</p>
+        </div></details>
+
+        <details class="acc"><summary>跟踪状态机与差分测速 <span class="sum-tag">跨帧记忆</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>检测每帧独立，跟踪负责跨帧记住目标。状态机：LOST → 第一次发现进入 DETECTING → 连续 N 帧同一目标进入 TRACKING；丢失进入 TEMP_LOST，短时恢复继续，否则回 LOST。当前主配置 confirm_frames=2、temp_lost 0.3 s、max_gap 0.4 s、关联门限 100 px、量程 8 m。差分测速 v=(p_now−p_prev)/Δt，对噪声极敏感；工程上用短窗最小二乘（当前 velocity_window 0.08 s）或卡尔曼。</p>
+          <h5>公式</h5><p>差分 v=(p_n−p_{n−1})/(t_n−t_{n−1})；预测 p_future = p_now + v·dt；α-β 与 KF 见下一张卡。</p>
+          <h5>常见误区</h5><p>① 用差分速度算飞行时间（t_f 由距离和 v0 解出）；② 单帧 PnP 跳变直接进速度（一次 10 cm 野值可把速度推到 2–6 m/s）；③ 换板/重捕后立刻信任旧速度。</p>
+        </div></details>
+
+        <details class="acc"><summary>Kalman、α-β 与各向异性噪声 <span class="sum-tag">深度噪声</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>卡尔曼用“预测 + 增益修正”：K = P⁻Hᵀ(HP⁻Hᵀ+R)⁻¹，x̂ = x̂⁻ + K(z−Hx̂⁻)。α-β 是固定增益的简化跟踪器，是卡尔曼增益收敛到稳态的特例。本项目 R 建成各向异性：R = σ_depth²·u·uᵀ + σ_lat²·(I−u·uᵀ)，σ_depth=0.35 m、σ_lat=0.02 m；横向新息 &gt;80 mm 只预测不更新；Joseph 形式更新协方差。</p>
+          <h5>为什么关键</h5><p>单目深度误差远大于横向误差（4.5 m 小板约 ±0.35 m）。若把深度方向噪声当速度，80 ms 窗差分会被放大成 1–3 m/s 伪速度，0.24 s 提前量错 0.2–0.5 m——这是平移两次尝试差 30 个百分点的直接原因。差分速度 p90 2.6 / p99 5.9 m/s（真值 ≤1）。</p>
+          <h5>常见误区</h5><p>① 卡尔曼一定更好（参数/模型不匹配时更差）；② α-β 是另一种卡尔曼（它是固定增益特例）；③ 各向同性 R 就够（深度噪声会污染切向速度）。</p>
+        </div></details>
+
+        <details class="acc"><summary>运动模型库：CV / CA / 正弦 / 整车旋转 <span class="sum-tag">在线验证</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>CV：x = x0+v·t；CA：x = x0+v·t+½a·t²；正弦：x = A·sin(ωt+φ)+c，适合往复平移靶；整车旋转：把四块板建模为绕车体竖轴旋转的四个槽位，估计转轴、半径、角速度、相位，命中时刻选最正对的一块。模型不是越复杂越好：MotionBank 每 2 帧对 4 模型拟合，用“h=200 ms 前数据预测当前观测”的误差做 EMA；采用条件 = 误差 ≤80 mm 且 &lt;0.8×匀速；20% 相对滞回；0.2 s 预测偏离当前 &gt;1 m 回退匀速。</p>
+          <h5>公式</h5><p>CV：p(t)=p0+v·t；CA：p(t)=p0+v·t+½a·t²；正弦：x(t)=a·sin(ωt)+b·cos(ωt)+c；旋转板心：p(t)=C+R·[cos(θ0+ωt), sin(θ0+ωt)]（高度单独给四槽位）。</p>
+          <h5>常见误区</h5><p>① 用匀速模型打旋转靶；② 模型越复杂越准；③ 把当前观测直接当预测；④ 模型切换不设滞回（每帧换模型、瞄点抖）。</p>
+        </div></details>
+      </div>
+
+      <div class="tabpanel" id="tab-lesson5" role="tabpanel" aria-labelledby="tabbtn-lesson5">
+        <details class="acc"><summary>四个时刻与延迟分解 <span class="sum-tag">第五讲主线</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>t_obs（曝光时刻）→ t_calc（本帧解算时刻，image_age = t_calc − t_obs）→ t_fire（指令发布 + 云台到位 + 击发）→ t_hit（t_fire + flight）。提前量补偿的是 t_obs 到 t_hit 的时间：dt = image_age + aim_lead(5 ms) + lead_bias(45 ms)；命中时刻 = t_calc + dt + flight_time。旋转专用：from_anchor = (t_calc − anchor_t) + (lead + bias + flight) + 25 ms。</p>
+          <h5>为什么 45 ms</h5><p>平移靶 395 发回归得弹着横向偏移 = 0.0473·v + 0.004，等效“少给 47 ms”；加 +45 ms 后斜率降到 0.0056。物理解释：图像时间戳偏新导致 image_age 被低估。旋转另加 25 ms：锚定修正后切向偏差 −1.46 cm → +0.25 cm，板心绝对误差 p50 2.14→1.58 cm。</p>
+          <h5>未补偿项</h5><p>解算→发布 9–20 ms 未显式进 image_age，被 +45 ms 偏置吸收；换机/换曝光需重标。</p>
+        </div></details>
+
+        <details class="acc"><summary>弹道：真空抛物线、二次方程与低伸解 <span class="sum-tag">子弹会下坠</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>忽略空气阻力时，水平匀速、竖直匀加速。已知水平距离 d、相对炮口高度 h、弹速 v0、g=9.81，求抬枪角 θ 与飞行时间 t_f。令 a = g·d²/(2v0²)，得到关于 tanθ 的一元二次方程；判别式 &lt;0 表示打不到，必须明确“不控制”。空气阻力让弹道更扁（同距离需更大仰角、更长飞行时间）；本仿真 aerodynamics.enabled=false，阻力解算器已实现但默认关（开启反而打低）。</p>
+          <h5>公式</h5><p>d = v0·cosθ·t；h = v0·sinθ·t − ½g t²；a·tan²θ − d·tanθ + (a+h) = 0；低伸解 tanθ = 2(a+h)/(d+√Δ)，Δ = d² − 4a(a+h)；t_f = d/(v0·cosθ)；下坠量 ½g·t_f²。3 m / 25 m/s：t_f ≈ 0.12 s，下坠约 7.1 cm，大于小板高 5.96 cm。</p>
+          <h5>常见误区</h5><p>① 瞄哪打哪；② 把 d 当直线距离（应为水平距离 √(x²+y²)，h 为相对炮口高度）；③ 只抬一次枪不迭代 t_f；④ 判别式 &lt;0 还输出控制/开火；⑤ 以为仿真有阻力/风/散布。</p>
+        </div></details>
+
+        <details class="acc"><summary>云台限速 2.5 rad/s 与 pitch 零位 25° <span class="sum-tag">执行器真相</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>仿真云台不是理想执行器：以 2.5 rad/s 角速度上限做四元数 slerp 逼近指令，死区 0.05°，pitch 机械限位 0.785 rad（45°）。相机与枪口有 25° 固定安装仰角，所以“相机/枪口水平”时 ROS 反馈 pitch = 25°；瞄准时命令 pitch = 25° − θ（θ 为弹道抬枪角，抬头为正）。ROS 的 pitch 字段是带 25° 零位的伺服角，不是物理抬升角。</p>
+          <h5>公式</h5><p>pitch_cmd = 25° − θ；每帧最大转角 Δθ_max = ω_max·T = 2.5·T（10 ms→0.025 rad≈1.43°，30 ms→0.075 rad≈4.3°）。2 rad/s 旋转靶的板心角速度就在云台能力边缘。</p>
+          <h5>常见误区</h5><p>① pitch=0 就是水平（水平是 +25°）；② 把命令 pitch 直接当物理仰角写进答辩；③ 以为云台能瞬间到位；④ 想靠加大提前量弥补云台慢（提前量补偿飞行/延迟，不是执行器滞后）。</p>
+        </div></details>
+
+        <details class="acc"><summary>火控门控：什么时候允许开火 <span class="sum-tag">数学不涨分</span></summary><div class="acc-body">
+          <h5>核心概念</h5><p>视觉只输出“请求”：control（是否控制）、shoot（是否请求发射）、yaw/pitch（绝对角）、target_distance。最终是否发弹由 IO 层与仿真器/下位机决定。门控包括：输入有效、AUTO_AIM、反馈新鲜、角度有限且在俯仰限位内、target_distance&gt;0、allow_fire、gimbal_settled。target_state：0 停止、1 控制不发射、2 控制并发射。</p>
+          <h5>核心结论</h5><p>门控只交换命中率与 DPS：子弹免费、射频固定，被门控掉的那发期望伤害 &gt; 0，所以更严的门控不会提高 DPS。fire_min_facing=0.5 在数学上恒真（四槽位最正对恒 ≥0.707），真正限制是火控容差与云台到位。门控的价值是“不打错板/不打车身”的安全网。</p>
+          <h5>常见误区</h5><p>① shoot=true 就一定发射；② 门控越严分数越高；③ 只比指令跳变不比实测角；④ 把开火朝向门控当主力提分手段。</p>
+        </div></details>
+      </div>
+
+      <div class="tabpanel" id="tab-formula" role="tabpanel" aria-labelledby="tabbtn-formula">
+        <div class="card tight">
+          <h3>F1–F24 公式速查 <span class="tag cyan">单位必须一起写</span></h3>
+          <div class="table-wrap">
+            <table class="table" style="min-width:720px">
+              <thead><tr><th>#</th><th>名称</th><th>公式</th><th>单位/说明</th></tr></thead>
+              <tbody>
+                <tr><td>F1</td><td>针孔投影</td><td class="mono-sm">u = fx·X/Z + cx；v = fy·Y/Z + cy</td><td>m → px</td></tr>
+                <tr><td>F2</td><td>畸变</td><td class="mono-sm">x_d = x(1+k1r²+k2r⁴+k3r⁶)+2p1xy+p2(r²+2x²)</td><td>系数无量纲</td></tr>
+                <tr><td>F3</td><td>内参矩阵</td><td class="mono-sm">K = [[fx,0,cx],[0,fy,cy],[0,0,1]]</td><td>fx,fy,cx,cy: px</td></tr>
+                <tr><td>F4</td><td>刚体变换</td><td class="mono-sm">p_g = R_cg·p_c + t_cg；p_w = R_wg·p_g</td><td>R 3×3 正交，t: m</td></tr>
+                <tr><td>F5</td><td>四元数旋转</td><td class="mono-sm">v′ = q·v·q*，‖q‖=1</td><td>q=(w,x,y,z)</td></tr>
+                <tr><td>F6</td><td>旋转向量 ↔ 矩阵</td><td class="mono-sm">Rodrigues(rvec) → R；R → rvec</td><td>角度 rad</td></tr>
+                <tr><td>F7</td><td>PnP 重投影</td><td class="mono-sm">e_i = π(K,D,R,t,X_i) − u_i；RMSE = √(Σ‖e_i‖²/N)</td><td>px；门限 3 px</td></tr>
+                <tr><td>F8</td><td>IPPE 双解判别</td><td class="mono-sm">ΔR = acos((tr(R1ᵀR2)−1)/2)；‖t1−t2‖</td><td>rad；明显不同 = MultipleUnresolved</td></tr>
+                <tr><td>F9</td><td>弹道水平/竖直</td><td class="mono-sm">d = v0cosθ·t；h = v0sinθ·t − ½gt²</td><td>m, rad, g=9.81</td></tr>
+                <tr><td>F10</td><td>弹道二次方程</td><td class="mono-sm">a = g·d²/(2v0²)；a·tan²θ − d·tanθ + (a+h) = 0</td><td>Δ = d² − 4a(a+h)</td></tr>
+                <tr><td>F11</td><td>低伸解</td><td class="mono-sm">tanθ = 2(a+h)/(d+√Δ)；t_f = d/(v0cosθ)</td><td>取飞行时间短的解；Δ&lt;0 无解</td></tr>
+                <tr><td>F12</td><td>下坠量</td><td class="mono-sm">Δz = ½g·t_f²</td><td>3 m/25 m/s → 约 7.1 cm</td></tr>
+                <tr><td>F13</td><td>命中位置迭代</td><td class="mono-sm">p_hit = p_obs + v·(Δt₁+delay+t_f)</td><td>|Δt_f|&lt;1 ms 停</td></tr>
+                <tr><td>F14</td><td>绝对角</td><td class="mono-sm">yaw = atan2(p_hit.y, p_hit.x)；pitch = 25° − θ</td><td>rad；yaw 用 remainder 规整</td></tr>
+                <tr><td>F15</td><td>云台每帧转角</td><td class="mono-sm">Δθ_max = ω_max·T = 2.5·T</td><td>rad；10 ms → 0.025 rad</td></tr>
+                <tr><td>F16</td><td>火控到位</td><td class="mono-sm">|wrap(θ_meas−θ_cmd)|&lt;ε 且 |wrap(θ_cmd−θ_prev)|&lt;jump</td><td>0.016/0.007/0.05</td></tr>
+                <tr><td>F17</td><td>差分测速</td><td class="mono-sm">v = (p_n − p_{n−1})/(t_n − t_{n−1})</td><td>m/s</td></tr>
+                <tr><td>F18</td><td>α-β 更新</td><td class="mono-sm">x̂ = x̂⁻ + αr；v̂ = v̂⁻ + βr/T</td><td>0&lt;α&lt;1，0&lt;β&lt;4−2α</td></tr>
+                <tr><td>F19</td><td>卡尔曼更新</td><td class="mono-sm">K = P⁻Hᵀ(HP⁻Hᵀ+R)⁻¹；x̂ = x̂⁻ + K(z−Hx̂⁻)</td><td>R 为测量噪声协方差</td></tr>
+                <tr><td>F20</td><td>灯条几何比</td><td class="mono-sm">bar_h = Δx/L̄；bar_v = Δy/L̄；alignment = u₁·u₂</td><td>真实小板 2.35–2.8</td></tr>
+                <tr><td>F21</td><td>配对置信度</td><td class="mono-sm">conf = length_ratio·alignment·(1−bar_v)</td><td>0–1 几何评分</td></tr>
+                <tr><td>F22</td><td>DPS</td><td class="mono-sm">DPS = 有效命中伤害 / 统计时长</td><td>10 伤害/发、10 Hz、20 s</td></tr>
+                <tr><td>F23</td><td>归一化与总分</td><td class="mono-sm">s_i = min(DPS_i/DPS_ref,i, 1)；S = Σ w_i·s_i</td><td>w=(20,20,25,35)</td></tr>
+                <tr><td>F24</td><td>角度差</td><td class="mono-sm">wrap(a) = remainder(a, 2π) ∈ [−π, π]</td><td>跨 ±180° 比较必须用</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
