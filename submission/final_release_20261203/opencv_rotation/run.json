@@ -1,0 +1,265 @@
+{
+  "argv": [
+    "experiments/bench.py",
+    "--out",
+    "/tmp/dsh_eval/final_release/opencv_rotation",
+    "--detector",
+    "opencv",
+    "--scenes",
+    "rotation",
+    "--sim-set",
+    "training.targets_x=-6.5",
+    "--sim-set",
+    "training.rotation_speed=2.0",
+    "--seconds",
+    "20",
+    "--attempts",
+    "2",
+    "--attempt-retries",
+    "1",
+    "--settle",
+    "3",
+    "--lock",
+    "--binary",
+    "build/training",
+    "--tracking",
+    "configs/lesson05_tracking.yaml",
+    "--sim-yaml",
+    "configs/simulation.yaml",
+    "--sim",
+    "simulation/simulator/bin/daedalus"
+  ],
+  "out": "/tmp/dsh_eval/final_release/opencv_rotation",
+  "started_at_epoch": 1796311609.228,
+  "finished_at_epoch": 1796311667.134,
+  "started_monotonic": 2654.566631,
+  "finished_monotonic": 2712.472809,
+  "wall_seconds": 57.906,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "rotation"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "settle_seconds": 3.0,
+  "detector": "opencv",
+  "observe_only": false,
+  "sim_overrides": {
+    "training.targets_x": "-6.5",
+    "training.rotation_speed": "2.0"
+  },
+  "ok": true,
+  "aborted": null,
+  "actions": [
+    {
+      "key": "F8",
+      "t": 2659.407174,
+      "t_before": 2659.357039,
+      "t_after": 2659.457309,
+      "purpose": "initial clear",
+      "elapsed_s": 4.841
+    },
+    {
+      "key": "F6",
+      "t": 2659.587816,
+      "t_before": 2659.537727,
+      "t_after": 2659.637906,
+      "purpose": "cycle target to rotation",
+      "elapsed_s": 5.021
+    },
+    {
+      "key": "F6",
+      "t": 2660.168359,
+      "t_before": 2660.118286,
+      "t_after": 2660.218432,
+      "purpose": "cycle target to rotation",
+      "elapsed_s": 5.602
+    },
+    {
+      "key": "F8",
+      "t": 2662.250539,
+      "t_before": 2662.200452,
+      "t_after": 2662.300627,
+      "purpose": "clear window (rotation_1)",
+      "elapsed_s": 7.684
+    },
+    {
+      "key": "F7",
+      "t": 2665.433564,
+      "t_before": 2665.383475,
+      "t_after": 2665.483653,
+      "purpose": "start scored window (rotation_1)",
+      "elapsed_s": 10.867
+    },
+    {
+      "key": "F7",
+      "t": 2685.564029,
+      "t_before": 2685.513965,
+      "t_after": 2685.614094,
+      "purpose": "stop scored window (rotation_1)",
+      "elapsed_s": 30.997
+    },
+    {
+      "key": "F9",
+      "t": 2686.195158,
+      "t_before": 2686.145072,
+      "t_after": 2686.245243,
+      "purpose": "export scores (rotation_1, press 1)",
+      "elapsed_s": 31.629
+    },
+    {
+      "key": "F8",
+      "t": 2687.220441,
+      "t_before": 2687.170345,
+      "t_after": 2687.270537,
+      "purpose": "clear window (rotation_2)",
+      "elapsed_s": 32.654
+    },
+    {
+      "key": "F7",
+      "t": 2690.403449,
+      "t_before": 2690.353364,
+      "t_after": 2690.453535,
+      "purpose": "start scored window (rotation_2)",
+      "elapsed_s": 35.837
+    },
+    {
+      "key": "F7",
+      "t": 2710.533964,
+      "t_before": 2710.483876,
+      "t_after": 2710.584053,
+      "purpose": "stop scored window (rotation_2)",
+      "elapsed_s": 55.967
+    },
+    {
+      "key": "F9",
+      "t": 2711.164978,
+      "t_before": 2711.114894,
+      "t_after": 2711.215061,
+      "purpose": "export scores (rotation_2, press 1)",
+      "elapsed_s": 56.598
+    }
+  ],
+  "launches": [
+    {
+      "role": "gt_logger",
+      "log": "gt_logger.log",
+      "cmd": [
+        "/usr/bin/python3",
+        "/home/minsu/RM/hnurmvision_edu/experiments/gt_logger.py",
+        "/tmp/dsh_eval/final_release/opencv_rotation/gt.jsonl",
+        "--seconds",
+        "218.0"
+      ],
+      "pid": 15868,
+      "started_monotonic": 2654.602801,
+      "started_after_run_s": 0.036
+    },
+    {
+      "role": "simulator",
+      "log": "simulator.log",
+      "cmd": [
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/bin/daedalus"
+      ],
+      "pid": 15869,
+      "started_monotonic": 2654.603221,
+      "started_after_run_s": 0.037
+    },
+    {
+      "role": "training",
+      "log": "training.log",
+      "cmd": [
+        "build/training",
+        "/tmp/dsh_eval/final_release/opencv_rotation/simulation.yaml"
+      ],
+      "pid": 15959,
+      "started_monotonic": 2655.113423,
+      "started_after_run_s": 0.547
+    }
+  ],
+  "attempts": [
+    {
+      "scene": "rotation",
+      "attempt": 1,
+      "score_slot": 2,
+      "status": "ok",
+      "failures": [],
+      "retries": [],
+      "panel_png": "/tmp/dsh_eval/final_release/opencv_rotation/rotation_1_panel.png",
+      "scores_json": "/tmp/dsh_eval/final_release/opencv_rotation/rotation_1_scores.json",
+      "stem": "rotation_1",
+      "start": 2665.4335637775002,
+      "end": 2685.564029,
+      "wall_seconds": 20.130465671999445,
+      "score": {
+        "accuracy_percent": 100.0,
+        "damage": 1800.0,
+        "dps": 89.40045948722049,
+        "hits": 180,
+        "off_target": 0,
+        "shots": 180,
+        "target": 2,
+        "test_seconds": 20.134124705000026
+      },
+      "export": {
+        "damage_per_hit": 10.0
+      },
+      "scored_ok": true,
+      "other_slots_clean": true
+    },
+    {
+      "scene": "rotation",
+      "attempt": 2,
+      "score_slot": 2,
+      "status": "ok",
+      "failures": [],
+      "retries": [],
+      "panel_png": "/tmp/dsh_eval/final_release/opencv_rotation/rotation_2_panel.png",
+      "scores_json": "/tmp/dsh_eval/final_release/opencv_rotation/rotation_2_scores.json",
+      "stem": "rotation_2",
+      "start": 2690.4034494355,
+      "end": 2710.533964,
+      "wall_seconds": 20.130514951500118,
+      "score": {
+        "accuracy_percent": 100.0,
+        "damage": 1770.0,
+        "dps": 87.91394481266967,
+        "hits": 177,
+        "off_target": 0,
+        "shots": 177,
+        "target": 2,
+        "test_seconds": 20.133324738999967
+      },
+      "export": {
+        "damage_per_hit": 10.0
+      },
+      "scored_ok": true,
+      "other_slots_clean": true
+    }
+  ],
+  "failures": [],
+  "training_restarts": [],
+  "cleanup_killed": [],
+  "process_returns": [
+    {
+      "role": "gt_logger",
+      "pid": 15868,
+      "started_monotonic": 2654.6028,
+      "returncode": 0
+    },
+    {
+      "role": "simulator",
+      "pid": 15869,
+      "started_monotonic": 2654.603219,
+      "returncode": -11
+    },
+    {
+      "role": "training",
+      "pid": 15959,
+      "started_monotonic": 2655.113421,
+      "returncode": 0
+    }
+  ],
+  "notes": [],
+  "provenance": "provenance.json"
+}

@@ -1,0 +1,64 @@
+{
+  "out": "/tmp/dsh_eval/final_release/opencv_near",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/dsh_eval/final_release/opencv_near --detector opencv --scenes static --sim-set training.targets_x=-8.0 --seconds 20 --attempts 2 --attempt-retries 1 --settle 3 --lock --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim simulation/simulator/bin/daedalus",
+  "started_at_epoch": 1796311437.987,
+  "wall_seconds": 56.706,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "static"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "opencv",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "static_1": {
+      "scene": "static",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 183,
+      "hits": 183,
+      "accuracy_percent": 100.0,
+      "dps": 90.95760413002965,
+      "off_target": 0,
+      "test_seconds": 20.11926344699998
+    },
+    "static_2": {
+      "scene": "static",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 183,
+      "hits": 183,
+      "accuracy_percent": 100.0,
+      "dps": 90.89462792567377,
+      "off_target": 0,
+      "test_seconds": 20.133203047999988
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "gt_logger@14524": 0,
+    "simulator@14525": -6,
+    "training@14624": 0
+  },
+  "notes": [
+    "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+  ],
+  "artifacts": {
+    "run_json": "/tmp/dsh_eval/final_release/opencv_near/run.json",
+    "gt_jsonl": "/tmp/dsh_eval/final_release/opencv_near/gt.jsonl",
+    "panel_pngs": [
+      "/tmp/dsh_eval/final_release/opencv_near/static_1_panel.png",
+      "/tmp/dsh_eval/final_release/opencv_near/static_2_panel.png"
+    ],
+    "scores_jsons": [
+      "/tmp/dsh_eval/final_release/opencv_near/static_1_scores.json",
+      "/tmp/dsh_eval/final_release/opencv_near/static_2_scores.json"
+    ]
+  }
+}

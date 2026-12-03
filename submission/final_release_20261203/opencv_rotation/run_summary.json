@@ -1,0 +1,62 @@
+{
+  "out": "/tmp/dsh_eval/final_release/opencv_rotation",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/dsh_eval/final_release/opencv_rotation --detector opencv --scenes rotation --sim-set training.targets_x=-6.5 --sim-set training.rotation_speed=2.0 --seconds 20 --attempts 2 --attempt-retries 1 --settle 3 --lock --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim simulation/simulator/bin/daedalus",
+  "started_at_epoch": 1796311609.228,
+  "wall_seconds": 57.906,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "rotation"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "opencv",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "rotation_1": {
+      "scene": "rotation",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 180,
+      "hits": 180,
+      "accuracy_percent": 100.0,
+      "dps": 89.40045948722049,
+      "off_target": 0,
+      "test_seconds": 20.134124705000026
+    },
+    "rotation_2": {
+      "scene": "rotation",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 177,
+      "hits": 177,
+      "accuracy_percent": 100.0,
+      "dps": 87.91394481266967,
+      "off_target": 0,
+      "test_seconds": 20.133324738999967
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "gt_logger@15868": 0,
+    "simulator@15869": -11,
+    "training@15959": 0
+  },
+  "notes": [],
+  "artifacts": {
+    "run_json": "/tmp/dsh_eval/final_release/opencv_rotation/run.json",
+    "gt_jsonl": "/tmp/dsh_eval/final_release/opencv_rotation/gt.jsonl",
+    "panel_pngs": [
+      "/tmp/dsh_eval/final_release/opencv_rotation/rotation_1_panel.png",
+      "/tmp/dsh_eval/final_release/opencv_rotation/rotation_2_panel.png"
+    ],
+    "scores_jsons": [
+      "/tmp/dsh_eval/final_release/opencv_rotation/rotation_1_scores.json",
+      "/tmp/dsh_eval/final_release/opencv_rotation/rotation_2_scores.json"
+    ]
+  }
+}

@@ -73,6 +73,7 @@ struct IoContext {
   bool image_pending_ = false;
   bool opened_ = false;
   std::optional<Command> previous_control_;
+  TimePoint previous_control_time_{};
   std::deque<TimedPose> poses_;
 };
 

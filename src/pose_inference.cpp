@@ -7,6 +7,7 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -98,21 +99,39 @@ std::vector<cv::Mat> pose_forward(const cv::Mat& blob) {
   std::lock_guard<std::mutex> lock(mutex);
   if (const char* socket = std::getenv("RM_POSE_SOCKET")) {
     if (*socket) {
-      static PoseConnection connection;
-      return connection.infer(socket, blob);
+      // 故意泄露（进程级单例）：hybrid 异步分类的 worker 线程可能在进程退出阶段
+      // 仍在推理，如果这里是普通 static，socket 连接对象会在 worker 仍持有它时被
+      // 析构（静态析构顺序未定义），属于 use-after-free 竞态。fd/内存交给进程退出回收。
+      static PoseConnection* connection = new PoseConnection();
+      return connection->infer(socket, blob);
     }
   }
-  static cv::dnn::Net network = [] {
+  // 同上：CPU ONNX 网络故意泄露，避免异步 worker 与静态析构的顺序竞态。
+  // 未选到 "stride8/stride16/stride32" 输出时仍抛异常：服务端/模型错误不许静默降级。
+  static cv::dnn::Net* network = [] {
     const char* path = std::getenv("RM_POSE_MODEL");
     if (!path || !*path) throw std::runtime_error("Pose mode needs RM_POSE_MODEL or RM_POSE_SOCKET");
     auto net = cv::dnn::readNetFromONNX(path);
     net.setPreferableBackend(cv::dnn::DNN_BACKEND_OPENCV);
     net.setPreferableTarget(cv::dnn::DNN_TARGET_CPU);
-    return net;
+    return new cv::dnn::Net(net);
   }();
-  network.setInput(blob);
+  network->setInput(blob);
   std::vector<cv::Mat> outputs;
-  network.forward(outputs, std::vector<std::string>{"stride8", "stride16", "stride32"});
+  network->forward(outputs, std::vector<std::string>{"stride8", "stride16", "stride32"});
   return outputs;
+}
+
+bool pose_backend_configured() {
+  // 进程启动后环境变量不会再变，静态缓存一次（避免每帧 stat 文件）。
+  static const bool configured = [] {
+    const char* socket = std::getenv("RM_POSE_SOCKET");
+    if (socket && *socket) return true;  // socket 由外部 worker 提供，连接失败属"运行期不可用"
+    const char* model = std::getenv("RM_POSE_MODEL");
+    if (!model || !*model) return false;
+    std::ifstream probe(model, std::ios::binary);  // 模型文件缺失/不可读 → 启动配置错误
+    return probe.good();
+  }();
+  return configured;
 }
 }

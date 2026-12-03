@@ -32,6 +32,15 @@ int main() {
           !solve_ballistic(25,-1,0).solvable &&
           !solve_ballistic(std::numeric_limits<double>::infinity(),3,0).solvable,
           "ballistic reachability and invalid inputs");
+    const auto drag_zero = solve_ballistic_drag(25, 3, 0, 0, 0.0032, 0.017);
+    const auto analytic = solve_ballistic(25, 3, 0);
+    check(drag_zero.solvable && analytic.solvable &&
+              std::abs(drag_zero.theta - analytic.theta) < 1e-12,
+          "zero-drag fallback changed analytic solution");
+    const auto drag = solve_ballistic_drag(25, 6, 0, 0.47, 0.0032, 0.017);
+    check(drag.solvable && drag.flight_time > analytic.flight_time &&
+              drag.theta > solve_ballistic(25, 6, 0).theta,
+          "quadratic drag must increase angle and flight time at fixed range");
     const auto base = Clock::now();
     const Eigen::Quaterniond left(Eigen::AngleAxisd(179*kPi/180, Eigen::Vector3d::UnitZ()));
     const Eigen::Quaterniond right(Eigen::AngleAxisd(-179*kPi/180, Eigen::Vector3d::UnitZ()));

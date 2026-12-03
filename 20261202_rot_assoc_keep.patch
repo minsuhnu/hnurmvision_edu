@@ -1,0 +1,59 @@
+diff --git a/src/lesson04_runtime.cpp b/src/lesson04_runtime.cpp
+index 54c3546..f8cf37d 100644
+--- a/src/lesson04_runtime.cpp
++++ b/src/lesson04_runtime.cpp
+@@ -76,9 +76,18 @@ std::optional<Target> miss(TrackingState& s, TimePoint t) {
+     // 整车旋转模型可用时，coast 的允许时长与预测都由模型给出：四块板的相位是
+     // 确定的，外推 120 ms 的板心误差只有 ω²R·Δt²/2 ≈ 2 mm，比 4.5 m 上低阈值
+     // 重检的角点噪声小得多。换板瞬间的 2–3 帧漏检因此可以继续输出控制与开火。
++    // 2026-12-02 优化候选：env RM_ROT_COAST_MS 可覆盖旋转模型 coast 时长（ms），
++    // 用于 A/B 验证"用旋转模型跨过更长的观测空洞"，默认 0 = 使用 YAML。
++    static const double rotation_coast_override = [] {
++      const char* value = std::getenv("RM_ROT_COAST_MS");
++      if (value == nullptr || *value == '\0') return 0.0;
++      const double ms = std::atof(value);
++      return (std::isfinite(ms) && ms >= 0.0 && ms <= 1000.0) ? ms / 1000.0 : 0.0;
++    }();
+     const bool rotation_coast = s.target && s.target->rotation.valid;
+     const double coast =
+-        rotation_coast ? s.parameters.coast_rotation_s
++        rotation_coast ? (rotation_coast_override > 0.0 ? rotation_coast_override
++                                                        : s.parameters.coast_rotation_s)
+                        : ((s.target && s.target->velocity.allFinite() &&
+                            s.target->velocity.norm() < 0.25)
+                               ? s.parameters.coast_static_s
+@@ -872,13 +881,31 @@ std::optional<Target> update_lightbar_track(const std::vector<Armor>& armors, Ti
+         chosen = &a;
+       }
+     }
++    // 2026-12-02 优化（默认开；RM_ROT_ASSOC_KEEP=0 回退旧行为）：
++    // 旋转模型有效时关联失败不再 lose()，改用模型 coast 维持控制/开火。
++    static const bool rot_assoc_keep = [] {
++      const char* value = std::getenv("RM_ROT_ASSOC_KEEP");
++      return value == nullptr || *value == '\0' || std::string(value) != "0";
++    }();
+     if (!chosen && locked && !armors.empty()) {
+       // 有检测但关联失败 = 换板/目标跳变：清空旧板状态，下一遍从图像中心
+       // 选最新可见板。若完全没有检测（短时遮挡），保持 TEMP_LOST 语义，
+       // 让同一目标在门限内可以恢复。
+-      lose(s);
+-      s.reacquired_this_frame = true;
+-      reacquire_reason = "association";
++      // 2026-12-02 优化候选（env RM_ROT_ASSOC_KEEP=1）：整车旋转模型有效且物理
++      // 合理时，关联失败更可能是"真板斜视漏检 + 场地伪候选"而不是目标跳变；
++      // 此时保留跟踪，用旋转模型 coast 维持控制，不再 lose 后从图像中心重捕。
++      const bool keep_rotation_track =
++          rot_assoc_keep && s.target && s.target->rotation.valid &&
++          rotation_model_control_plausible(s.target->rotation) &&
++          rotation_flags_motion_compatible(s) && seconds(t, s.last_seen) <= 0.40;
++      if (!keep_rotation_track) {
++        lose(s);
++        s.reacquired_this_frame = true;
++        reacquire_reason = "association";
++      } else {
++        s.diagnostic = "association miss kept by rotation model";
++        return miss(s, t);
++      }
+     }
+   }
+   if (!chosen) {

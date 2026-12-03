@@ -7,7 +7,10 @@
 #include <chrono>
 #include <cstdio>
 #include <cmath>
+#include <cstdlib>
 #include <exception>
+#include <fstream>
+#include <iomanip>
 #include <limits>
 #include <thread>
 
@@ -178,6 +181,7 @@ std::optional<SensorData> IoContext::read() {
 
   TimePoint timestamp{};
   TimePoint feedback_time{};
+  std::int64_t image_stamp_ns = 0;
   std::optional<Eigen::Quaterniond> image_pose;
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -219,6 +223,7 @@ std::optional<SensorData> IoContext::read() {
     const std::int64_t stamp_ns =
         static_cast<std::int64_t>(image->header.stamp.sec) * 1'000'000'000LL +
         image->header.stamp.nanosec;
+    image_stamp_ns = stamp_ns;
     if (stamp_ns != 0 && stamp_ns == last_image_stamp_ns_) return std::nullopt;
     last_image_stamp_ns_ = stamp_ns;
     const auto age = Clock::now() - timestamp;
@@ -291,6 +296,7 @@ std::optional<SensorData> IoContext::read() {
   SensorData result;
   result.image = std::move(bgr);
   result.timestamp = timestamp;
+  result.ros_stamp_ns = image_stamp_ns;
   result.imu_q = *image_pose;
   result.bullet_speed =
       static_cast<double>(feedback->bullet_speed.data);
@@ -326,7 +332,12 @@ void IoContext::write(const Command& command) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
 
-    valid_input = opened_ && input_valid_ &&
+    // 用"最近一次成功收到图像的时间"判据，而不是 read() 的瞬时标志：
+    // "算完即发"路径会在两次 read() 之间发布指令，此时 read() 可能刚把瞬时标志
+    // 置 false（本次 10 ms 等待内没有新帧），实测 12–25% 的写入被误判为无有效输入、
+    // 整帧丢掉云台与开火机会。500 ms 超时仍然 fail-closed：主循环对过期结果会直接
+    // 下发零指令。
+    valid_input = opened_ && last_valid_image_time_ != TimePoint{} &&
         Clock::now() - last_valid_image_time_ <= kFeedbackTimeout;
     if (latest_feedback_) {
       measured_yaw = latest_feedback_->yaw * kPi / 180.0;
@@ -346,12 +357,16 @@ void IoContext::write(const Command& command) {
 
   // 最后一道安全门控：没有有效控制请求、
   // 反馈过期、模式不正确或角度非法时停止控制。
+  // 第二讲 §3.4：角度非有限数或俯仰超出机械限位时必须停止控制。
+  const bool pitch_within_limit =
+      std::isfinite(command.pitch) && std::abs(command.pitch) <= config.pitch_limit_rad;
   const bool can_control =
       command.control &&
       valid_input &&
       auto_aim_mode &&
       feedback_fresh &&
-      finite_command(command) && std::isfinite(command.target_distance) &&
+      finite_command(command) && pitch_within_limit &&
+      std::isfinite(command.target_distance) &&
       command.target_distance > 0 && command.target_distance <= std::numeric_limits<float>::max();
 
   const bool can_fire =
@@ -359,7 +374,36 @@ void IoContext::write(const Command& command) {
       command.shoot &&
       config.allow_fire && previous_control_ &&
       gimbal_settled(command, *previous_control_, measured_yaw, measured_pitch,
-                     config.fire_tolerance_rad);
+                     config.fire_tolerance_rad, config.fire_pitch_tolerance_rad,
+                     config.fire_command_jump_rad);
+
+  // 仅诊断日志：逐步记录开火门控各条件，不改变控制行为。
+  static std::ofstream io_log = [] {
+    std::ofstream stream;
+    if (const char* path = std::getenv("RM_IO_LOG")) {
+      stream.open(path, std::ios::app);
+      stream << std::setprecision(12);
+    }
+    return stream;
+  }();
+  if (io_log.is_open()) {
+    const bool settled = previous_control_ &&
+        gimbal_settled(command, *previous_control_, measured_yaw, measured_pitch,
+                       config.fire_tolerance_rad, config.fire_pitch_tolerance_rad,
+                       config.fire_command_jump_rad);
+    io_log << "{\"t\":" << std::chrono::duration<double>(Clock::now().time_since_epoch()).count()
+           << ",\"can_control\":" << can_control << ",\"can_fire\":" << can_fire
+           << ",\"valid_input\":" << valid_input << ",\"auto_aim\":" << auto_aim_mode
+           << ",\"feedback_fresh\":" << feedback_fresh << ",\"cmd_control\":" << command.control
+           << ",\"cmd_shoot\":" << command.shoot << ",\"allow_fire\":" << config.allow_fire
+           << ",\"prev\":" << (previous_control_ ? 1 : 0) << ",\"settled\":" << settled
+           << ",\"myaw\":" << measured_yaw << ",\"mpitch\":" << measured_pitch
+           << ",\"cmd_yaw\":" << command.yaw << ",\"cmd_pitch\":" << command.pitch;
+    if (previous_control_)
+      io_log << ",\"prev_yaw\":" << previous_control_->yaw
+             << ",\"prev_pitch\":" << previous_control_->pitch;
+    io_log << "}\n";
+  }
 
   hnurm_interfaces::msg::VisionSendData msg;
 
@@ -396,8 +440,18 @@ void IoContext::write(const Command& command) {
   msg.control_id = 0.0f;
 
   command_pub_->publish(msg);
-  if (can_control) previous_control_ = command;
-  else previous_control_.reset();
+  // 控制中断不超过 control_gap_hold_ms 时保留上一帧指令：跳变判据仍有意义，
+  // 而"每次短暂丢检都要重新等一帧才能开火"会白白损失可见的开火机会。
+  const auto now = Clock::now();
+  if (can_control) {
+    previous_control_ = command;
+    previous_control_time_ = now;
+  } else if (previous_control_ &&
+             now - previous_control_time_ >
+                 std::chrono::milliseconds(
+                     static_cast<long long>(config.control_gap_hold_ms))) {
+    previous_control_.reset();
+  }
 }
 
 void IoContext::close() {

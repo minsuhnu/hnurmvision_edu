@@ -90,6 +90,14 @@ pub struct BallisticDiagnostics {
     pub queries: u64,
     pub failures: u64,
     pub impacts: u64,
+    /// Conservative contact scans that exhausted their iteration budget while
+    /// still unable to certify a miss. These are treated as misses (never as a
+    /// whole-shot QueryFailure); the counter makes the case observable.
+    pub scan_exhausted: u64,
+    /// Number of conservative contact scans and total advancement steps, for
+    /// profiling the exact-first-contact path.
+    pub scans: u64,
+    pub scan_steps: u64,
     pub step_ms: VecDeque<f32>,
 }
 #[derive(Default, Debug)]
@@ -392,6 +400,145 @@ fn cast_interval(
     Ok(result)
 }
 
+/// Why a conservative contact scan could not finish.
+enum ScanFailure {
+    /// The iteration budget ran out on a near-tangent path whose gap is already
+    /// below the detector's resolution. Treating this as a miss keeps the
+    /// original shot; the alternative would be a whole-shot QueryFailure.
+    Exhausted,
+    /// Parry could not answer a contact/distance query for this shape pair.
+    Query,
+}
+
+/// Measured nearest contact between the projectile sphere and one shape at a
+/// frozen pose. Returns an error only when the query itself fails.
+fn nearest_contact(
+    bp: &Pose,
+    ball: &Ball,
+    op: &Pose,
+    object: &MovingShape,
+    radius: f32,
+) -> Result<query::Contact, ScanFailure> {
+    if let Some(contact) =
+        query::contact(bp, ball, op, &*object.shape, GEOMETRY_EPS).map_err(|_| ScanFailure::Query)?
+    {
+        return Ok(contact);
+    }
+    let gap = query::distance(bp, ball, op, &*object.shape).map_err(|_| ScanFailure::Query)?;
+    if !gap.is_finite() {
+        return Err(ScanFailure::Query);
+    }
+    // Distance is only a search-radius hint. It must not advance time: on
+    // tessellated meshes its GJK tolerance can skip an earlier edge contact.
+    // Advance only with verified contact data.
+    let maximum = (bp.translation - op.translation).length() + object.bound * 2.0 + radius + 1.0;
+    let mut prediction = (gap + GEOMETRY_EPS)
+        .max(GEOMETRY_EPS * 2.0)
+        .min(maximum);
+    let mut found = None;
+    for _ in 0..16 {
+        found = query::contact(bp, ball, op, &*object.shape, prediction)
+            .map_err(|_| ScanFailure::Query)?;
+        if found.is_some() {
+            break;
+        }
+        if prediction >= maximum {
+            break;
+        }
+        prediction = (prediction * 2.0).min(maximum);
+    }
+    found.ok_or(ScanFailure::Query)
+}
+
+fn hit_from_contact(object: &MovingShape, toi: f32, op: Pose, contact: &query::Contact) -> Hit {
+    let mut kind = object.kind;
+    if let Some(front) = object.front {
+        if contact.normal2.dot(op.rotation * front) < 0.01 {
+            kind = ImpactKind::Body;
+        }
+    }
+    if toi <= f32::EPSILON && contact.dist < -GEOMETRY_EPS {
+        kind = ImpactKind::InitialOverlap;
+    }
+    Hit {
+        toi,
+        collider: object.id,
+        target: object.target,
+        kind,
+        point: contact.point2,
+        normal: contact.normal2,
+        local: op.inverse() * contact.point2,
+    }
+}
+
+/// Conservative advancement to the first verified contact from `start_toi`.
+///
+/// Every step advances by the measured gap divided by a bound on the relative
+/// surface speed, so the scan cannot tunnel through a shape. `Ok(None)` is a
+/// proof that the shapes cannot touch before `dt` (the segment is a miss);
+/// `Ok(Some)` is a measured contact, never an extrapolated one.
+///
+/// `start_toi` must be a time before which no contact can exist. Every
+/// current caller rescans from 0.0 so that a cast which stopped on the wrong
+/// face or reported a late time cannot hide the real first contact.
+fn advance_to_contact(
+    ball_motion: &NonlinearRigidMotion,
+    ball: &Ball,
+    object: &MovingShape,
+    radius: f32,
+    dt: f32,
+    start_toi: f32,
+    diagnostics: &mut BallisticDiagnostics,
+) -> Result<Option<Hit>, ScanFailure> {
+    diagnostics.scans += 1;
+    let speed_bound = (ball_motion.linvel - object.motion.linvel).length()
+        + object.motion.angvel.length() * (object.bound + object.motion.local_center.length());
+    let mut toi = start_toi;
+    for _ in 0..128 {
+        diagnostics.scan_steps += 1;
+        let bp = ball_motion.position_at_time(toi);
+        let op = object.motion.position_at_time(toi);
+        let contact = nearest_contact(&bp, ball, &op, object, radius)?;
+        if !contact.dist.is_finite()
+            || !contact.point2.is_finite()
+            || !contact.normal2.is_finite()
+        {
+            return Err(ScanFailure::Query);
+        }
+        if contact.dist <= GEOMETRY_EPS {
+            return Ok(Some(hit_from_contact(object, toi, op, &contact)));
+        }
+        if speed_bound <= f32::EPSILON {
+            return Ok(None);
+        }
+        toi += (contact.dist / speed_bound * 0.9).max(1e-8);
+        if toi > dt {
+            return Ok(None);
+        }
+    }
+    Err(ScanFailure::Exhausted)
+}
+
+/// Runs the swept shape cast with per-collider timing. Its result is only a
+/// fast hint: callers must re-verify every reported hit with the conservative
+/// scan and may only trust a negative result for non-scoring occluders.
+fn cast_path(
+    ball_motion: &NonlinearRigidMotion,
+    ball: &Ball,
+    object: &MovingShape,
+    dt: f32,
+    diagnostics: &mut BallisticDiagnostics,
+) -> Result<Option<query::ShapeCastHit>, ()> {
+    let cast_started = diagnostics.profile_queries.then(std::time::Instant::now);
+    let cast = cast_interval(ball_motion, ball, object, 0.0, dt, 4);
+    if let Some(started) = cast_started {
+        let cost = diagnostics.query_costs.entry(object.id).or_default();
+        cost.calls += 1;
+        cost.cast_ms += started.elapsed().as_secs_f64() * 1000.0;
+    }
+    cast
+}
+
 pub(crate) fn first_hit(
     position: Vec3,
     displacement: Vec3,
@@ -435,107 +582,48 @@ pub(crate) fn first_hit(
         }
         diagnostics.candidates += 1;
         diagnostics.queries += 1;
-        let cast_started = diagnostics.profile_queries.then(std::time::Instant::now);
-        let cast = cast_interval(&ball_motion, &ball, object, 0.0, dt, 4);
-        if let Some(started) = cast_started {
-            let cost = diagnostics.query_costs.entry(object.id).or_default();
-            cost.calls += 1;
-            cost.cast_ms += started.elapsed().as_secs_f64() * 1000.0;
-        }
-        let Some(hit) = cast? else {
-            continue;
-        };
         let verify_started = diagnostics.profile_queries.then(std::time::Instant::now);
-        if !hit.time_of_impact.is_finite() || hit.time_of_impact < 0.0 || hit.time_of_impact > dt {
-            return Err(());
-        }
-        // A cast's Converged status alone is insufficient: GJK can stop while
-        // the shapes are still separated. Conservatively advance using a bound
-        // on relative surface speed until the measured gap is within tolerance.
-        let speed_bound = (ball_motion.linvel - object.motion.linvel).length()
-            + object.motion.angvel.length() * (object.bound + object.motion.local_center.length());
-        let mut toi = hit.time_of_impact;
-        let mut verified = None;
-        for _ in 0..128 {
-            let bp = ball_motion.position_at_time(toi);
-            let op = object.motion.position_at_time(toi);
-            // A large prediction expands the sphere's BVH query to encompass
-            // almost the entire chassis mesh. Query only the contact tolerance;
-            // when separated, use nearest distance to bound the contact search.
-            let nearby =
-                query::contact(&bp, &ball, &op, &*object.shape, GEOMETRY_EPS).map_err(|_| ())?;
-            let c = if let Some(c) = nearby {
-                c
-            } else {
-                let gap = query::distance(&bp, &ball, &op, &*object.shape).map_err(|_| ())?;
-                if !gap.is_finite() {
-                    return Err(());
+        let candidate = if object.target.is_some()
+            && object.motion.angvel.length_squared() == 0.0
+        {
+            // Scoring-relevant static/translating shape: Parry's linear cast
+            // silently misses shallow corner/edge clips (measured: a sphere
+            // whose closest approach is 3 mm inside the plate corner returns
+            // None), and when it does report a hit the time can lie behind the
+            // first contact (inside a 3 mm plate) where the normal is already
+            // the wrong face. The conservative scan is exact, so it is the
+            // only query used for this path.
+            match advance_to_contact(&ball_motion, &ball, object, radius, dt, 0.0, diagnostics) {
+                Ok(candidate) => candidate,
+                Err(ScanFailure::Exhausted) => {
+                    diagnostics.scan_exhausted += 1;
+                    None
                 }
-                // Distance is only a search-radius hint. It must not advance
-                // time: on tessellated meshes its GJK tolerance can skip an
-                // earlier edge contact. Advance only with verified contact data.
-                let maximum =
-                    (bp.translation - op.translation).length() + object.bound * 2.0 + radius + 1.0;
-                let mut prediction = (gap + GEOMETRY_EPS).max(GEOMETRY_EPS * 2.0).min(maximum);
-                let mut found = None;
-                for _ in 0..16 {
-                    found = query::contact(&bp, &ball, &op, &*object.shape, prediction)
-                        .map_err(|_| ())?;
-                    if found.is_some() {
-                        break;
+                Err(ScanFailure::Query) => return Err(()),
+            }
+        } else {
+            // Non-scoring environment occluders (not scored, no front-face
+            // rule) and rotating targets keep the cast as a fast negative
+            // filter. A reported impact can be a conservative approximation
+            // whose time lies inside the rotated mesh (classified as a body
+            // hit) or it can end in Failed/OutOfIterations, so every reported
+            // hit is re-scanned from the segment start. Only a clean "no
+            // impact" result is trusted, which keeps the per-tick cost close
+            // to the pre-fix simulator.
+            match cast_path(&ball_motion, &ball, object, dt, diagnostics) {
+                Ok(Some(_)) | Err(()) => {
+                    match advance_to_contact(&ball_motion, &ball, object, radius, dt, 0.0, diagnostics)
+                    {
+                        Ok(candidate) => candidate,
+                        Err(ScanFailure::Exhausted) => {
+                            diagnostics.scan_exhausted += 1;
+                            None
+                        }
+                        Err(ScanFailure::Query) => return Err(()),
                     }
-                    if prediction >= maximum {
-                        break;
-                    }
-                    prediction = (prediction * 2.0).min(maximum);
                 }
-                found.ok_or(())?
-            };
-            if !c.dist.is_finite() || !c.point2.is_finite() || !c.normal2.is_finite() {
-                return Err(());
+                Ok(None) => None,
             }
-            if c.dist <= GEOMETRY_EPS {
-                verified = Some((op, c));
-                break;
-            }
-            if speed_bound <= f32::EPSILON {
-                break;
-            }
-            toi += (c.dist / speed_bound * 0.9).max(1e-8);
-            if toi > dt {
-                break;
-            }
-        }
-        let Some((op, contact)) = verified else {
-            if let Some(started) = verify_started {
-                diagnostics
-                    .query_costs
-                    .entry(object.id)
-                    .or_default()
-                    .verify_ms += started.elapsed().as_secs_f64() * 1000.0;
-            }
-            if toi > dt || speed_bound <= f32::EPSILON {
-                continue;
-            }
-            return Err(());
-        };
-        let mut kind = object.kind;
-        if let Some(front) = object.front {
-            if contact.normal2.dot(op.rotation * front) < 0.01 {
-                kind = ImpactKind::Body;
-            }
-        }
-        if toi <= f32::EPSILON && contact.dist < -GEOMETRY_EPS {
-            kind = ImpactKind::InitialOverlap;
-        }
-        let candidate = Hit {
-            toi,
-            collider: object.id,
-            target: object.target,
-            kind,
-            point: contact.point2,
-            normal: contact.normal2,
-            local: op.inverse() * contact.point2,
         };
         if let Some(started) = verify_started {
             diagnostics
@@ -544,6 +632,9 @@ pub(crate) fn first_hit(
                 .or_default()
                 .verify_ms += started.elapsed().as_secs_f64() * 1000.0;
         }
+        let Some(candidate) = candidate else {
+            continue;
+        };
         if best.as_ref().is_none_or(|b| {
             candidate
                 .toi
@@ -863,7 +954,9 @@ fn advance(
         }
         trace.record(serde_json::json!({"event":"diagnostics","t":time.elapsed_secs_f64(),
             "p95_ms":diagnostics.p95_ms(),"candidates":diagnostics.candidates,
-            "queries":diagnostics.queries,"failures":diagnostics.failures,"impacts":diagnostics.impacts}));
+            "queries":diagnostics.queries,"failures":diagnostics.failures,"impacts":diagnostics.impacts,
+            "scans":diagnostics.scans,"scan_steps":diagnostics.scan_steps,
+            "scan_exhausted":diagnostics.scan_exhausted}));
     }
 }
 

@@ -1,6 +1,29 @@
 # 只需要修改显示、发射许可和相机标定。
 display: true
 allow_fire: false
+# 开火稳定判据：实测云台姿态与当前解算指令的角度差（rad）。
+# yaw 方向靶板水平半宽约 6.7cm@2.6m（≈0.026rad），pitch 方向半高约 2.7cm（≈0.010rad）。
+# 0.010rad@2.6m≈2.6cm：处于垂直方向边缘；pitch 收紧到 0.006。
+fire_tolerance_rad: 0.016
+fire_pitch_tolerance_rad: 0.007
+fire_command_jump_rad: 0.05
+
+# 检测层灯条配对策略（2026-11-25 Round 13）。
+# 旋转靶上两块相邻板的两条内侧灯条会被配成"跨板伪装甲"：实测 bar_horizontal
+# （灯条中心间距/灯条长度）双峰，真实小板 2.35–2.80，跨板伪配对 3.2–3.8，
+# 本场景三台靶车全部为小板，因此默认只接受 ≤3.0 的候选，并优先配对间距最小
+# 的灯条。RM_ARMOR_SIZE_POLICY=both 或 detection.max_bar_ratio: 0 可退回旧行为。
+detection:
+  max_bar_ratio: 3.0
+  prefer_adjacent: false
+  # 灯条端点亚像素精修（第三讲角点精修）：minAreaRect 之后用 B-R 差分图沿长轴的
+  # 1D 剖面 50% 交点重新定位两个端点。false = 旧行为（默认，检测输出逐位不变）；
+  # true = 打开，剖面太弱/越界/长度异常时自动回退到旧端点。
+  # 现场 A/B 可用 RM_LIGHTBAR_SUBPIXEL=0/1 覆盖本项。原理与实测见 docs/lightbar_subpixel.md。
+  lightbar_subpixel: false
+  # 粘连灯条再分割（默认关）：>55° 时两条内侧灯条被辉光粘成一块，用更高阈值在块内
+  # 重新二值化再分割。现场 A/B 可用 RM_SPLIT_MERGED=0/1 覆盖。
+  split_merged_bars: false
 
 # 仿真环境下的相机内参
 camera_matrix: [1303.6753236814714, 0.0, 720.0,
@@ -13,4 +36,12 @@ distort_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
 R_camera2gimbal: [0.0, 0.4226182617, 0.9063077870,
                   -1.0, 0.0, 0.0,
                   0.0, -0.9063077870, 0.4226182617]
-t_camera2gimbal: [0.0, 0.0, 0.0]
+# 瞄准原点是子弹出膛点（枪口），不是相机光心：t = C_camera - M_muzzle，
+# 两者都在云台稳定系（VisionRecvData yaw/pitch/roll 定义、imu_q 作用的系）。
+# 数值来源（离线标定，在线只用静态外参）：
+#   /tf gimbal_link→camera_link 6503 帧均值（经 25° 安装逆转回云台系）
+#   C=(+0.05986,0.00202,0.19625)→(-0.02858,0.00202,0.20331)，std<1.1mm；
+#   847 条 launch 记录反推枪口 M=(0.0107,0.0018,0.1103)，run 间差<1mm。
+# 用 t=(0,0,0) 时 4.5m 静止靶 0 命中（弹道系统性偏低 ~1° 打在靶前课桌）；
+# 相机位置 A 方案 4.5m 仍 0 命中；枪口原点 B 方案 4.5m 133/133、DPS 87.9。
+t_camera2gimbal: [-0.0393, 0.0002, 0.0930]

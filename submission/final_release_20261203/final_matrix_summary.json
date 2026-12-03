@@ -1,0 +1,146 @@
+{
+ "opencv_near": {
+  "best": 90.96,
+  "mean": 90.93,
+  "attempts": [
+   [
+    "static_1",
+    90.96,
+    183,
+    183
+   ],
+   [
+    "static_2",
+    90.89,
+    183,
+    183
+   ]
+  ]
+ },
+ "opencv_far": {
+  "best": 91.46,
+  "mean": 91.42,
+  "attempts": [
+   [
+    "static_1",
+    91.39,
+    184,
+    184
+   ],
+   [
+    "static_2",
+    91.46,
+    184,
+    184
+   ]
+  ]
+ },
+ "opencv_translation": {
+  "best": 84.93,
+  "mean": 84.43,
+  "attempts": [
+   [
+    "translation_1",
+    84.93,
+    171,
+    181
+   ],
+   [
+    "translation_2",
+    83.94,
+    169,
+    179
+   ]
+  ]
+ },
+ "opencv_rotation": {
+  "best": 89.4,
+  "mean": 88.66,
+  "attempts": [
+   [
+    "rotation_1",
+    89.4,
+    180,
+    180
+   ],
+   [
+    "rotation_2",
+    87.91,
+    177,
+    177
+   ]
+  ]
+ },
+ "hybrid_near": {
+  "best": 90.89,
+  "mean": 90.65,
+  "attempts": [
+   [
+    "static_1",
+    90.4,
+    182,
+    182
+   ],
+   [
+    "static_2",
+    90.89,
+    183,
+    183
+   ]
+  ]
+ },
+ "hybrid_far": {
+  "best": 92.39,
+  "mean": 90.89,
+  "attempts": [
+   [
+    "static_1",
+    89.38,
+    180,
+    180
+   ],
+   [
+    "static_2",
+    92.39,
+    186,
+    186
+   ]
+  ]
+ },
+ "hybrid_translation": {
+  "best": 87.41,
+  "mean": 87.16,
+  "attempts": [
+   [
+    "translation_1",
+    87.41,
+    176,
+    182
+   ],
+   [
+    "translation_2",
+    86.92,
+    175,
+    182
+   ]
+  ]
+ },
+ "hybrid_rotation": {
+  "best": 86.43,
+  "mean": 84.69,
+  "attempts": [
+   [
+    "rotation_1",
+    86.43,
+    174,
+    176
+   ],
+   [
+    "rotation_2",
+    82.94,
+    167,
+    177
+   ]
+  ]
+ }
+}

@@ -25,8 +25,34 @@ Config load_config(const std::string& path) {
   if (y["display"]) c.display = y["display"].as<bool>();
   if (y["allow_fire"]) c.allow_fire = y["allow_fire"].as<bool>();
   if (y["fire_tolerance_rad"]) c.fire_tolerance_rad = y["fire_tolerance_rad"].as<double>();
+  if (y["fire_pitch_tolerance_rad"]) c.fire_pitch_tolerance_rad = y["fire_pitch_tolerance_rad"].as<double>();
+  if (y["fire_command_jump_rad"]) c.fire_command_jump_rad = y["fire_command_jump_rad"].as<double>();
+  if (y["pitch_limit_rad"]) c.pitch_limit_rad = y["pitch_limit_rad"].as<double>();
+  if (y["control_gap_hold_ms"]) c.control_gap_hold_ms = y["control_gap_hold_ms"].as<double>();
+  if (!std::isfinite(c.pitch_limit_rad) || c.pitch_limit_rad <= 0 || c.pitch_limit_rad > kPi / 2)
+    throw std::runtime_error("无效的俯仰限位");
+  if (!std::isfinite(c.control_gap_hold_ms) || c.control_gap_hold_ms < 0 ||
+      c.control_gap_hold_ms > 500)
+    throw std::runtime_error("无效的控制间隙容忍");
   if (!std::isfinite(c.fire_tolerance_rad) || c.fire_tolerance_rad <= 0 || c.fire_tolerance_rad > kPi)
     throw std::runtime_error("无效的开火角度容差");
+  if (!std::isfinite(c.fire_pitch_tolerance_rad) || c.fire_pitch_tolerance_rad < 0 ||
+      c.fire_pitch_tolerance_rad > kPi)
+    throw std::runtime_error("无效的开火俯仰容差");
+  if (!std::isfinite(c.fire_command_jump_rad) || c.fire_command_jump_rad <= 0 ||
+      c.fire_command_jump_rad > kPi)
+    throw std::runtime_error("无效的开火指令跳变容差");
+  if (const auto detection = y["detection"]) {
+    if (detection["max_bar_ratio"])
+      c.detection_max_bar_ratio = detection["max_bar_ratio"].as<double>();
+    if (detection["prefer_adjacent"])
+      c.detection_prefer_adjacent = detection["prefer_adjacent"].as<bool>();
+    if (!std::isfinite(c.detection_max_bar_ratio) || c.detection_max_bar_ratio < 0 ||
+        c.detection_max_bar_ratio > 10)
+      throw std::runtime_error("无效的 detection.max_bar_ratio");
+  }
+  if (y["image_width"]) c.image_width = y["image_width"].as<unsigned>();
+  if (y["image_height"]) c.image_height = y["image_height"].as<unsigned>();
   read_array(y, "camera_matrix", c.camera_matrix);
   read_array(y, "distort_coeffs", c.distort_coeffs);
   read_array(y, "R_camera2gimbal", c.camera_to_gimbal);
@@ -47,8 +73,8 @@ CameraCalibration load_calibration(const Config& config) {
       config.camera_to_gimbal.data());
   calibration.camera_to_gimbal_translation = Eigen::Map<const Eigen::Vector3d>(
       config.camera_to_gimbal_translation.data());
-  calibration.width = 1440;
-  calibration.height = 1080;
+  calibration.width = config.image_width;
+  calibration.height = config.image_height;
   return calibration;
 }
 }

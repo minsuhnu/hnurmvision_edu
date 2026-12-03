@@ -1,0 +1,294 @@
+{
+  "argv": [
+    "experiments/bench.py",
+    "--out",
+    "/tmp/dsh_eval/final_release/hybrid_rotation",
+    "--detector",
+    "hybrid",
+    "--scenes",
+    "rotation",
+    "--sim-set",
+    "training.targets_x=-6.5",
+    "--sim-set",
+    "training.rotation_speed=2.0",
+    "--seconds",
+    "20",
+    "--attempts",
+    "2",
+    "--attempt-retries",
+    "1",
+    "--settle",
+    "3",
+    "--lock",
+    "--binary",
+    "build/training",
+    "--tracking",
+    "configs/lesson05_tracking.yaml",
+    "--sim-yaml",
+    "configs/simulation.yaml",
+    "--sim",
+    "simulation/simulator/bin/daedalus",
+    "--weights",
+    "models/armor_pose_final_v3_best.pt",
+    "--pose-python",
+    "/home/minsu/miniforge3/envs/rm-vision/bin/python"
+  ],
+  "out": "/tmp/dsh_eval/final_release/hybrid_rotation",
+  "started_at_epoch": 1796311846.102,
+  "finished_at_epoch": 1796311905.986,
+  "started_monotonic": 2891.441209,
+  "finished_monotonic": 2951.324999,
+  "wall_seconds": 59.884,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "rotation"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "settle_seconds": 3.0,
+  "detector": "hybrid",
+  "observe_only": false,
+  "sim_overrides": {
+    "training.targets_x": "-6.5",
+    "training.rotation_speed": "2.0"
+  },
+  "ok": true,
+  "aborted": null,
+  "actions": [
+    {
+      "key": "F8",
+      "t": 2897.980598,
+      "t_before": 2897.9304,
+      "t_after": 2898.030797,
+      "purpose": "initial clear",
+      "elapsed_s": 6.539
+    },
+    {
+      "key": "F6",
+      "t": 2898.161244,
+      "t_before": 2898.111158,
+      "t_after": 2898.211331,
+      "purpose": "cycle target to rotation",
+      "elapsed_s": 6.72
+    },
+    {
+      "key": "F6",
+      "t": 2898.742127,
+      "t_before": 2898.69204,
+      "t_after": 2898.792215,
+      "purpose": "cycle target to rotation",
+      "elapsed_s": 7.301
+    },
+    {
+      "key": "F8",
+      "t": 2900.824554,
+      "t_before": 2900.774466,
+      "t_after": 2900.874642,
+      "purpose": "clear window (rotation_1)",
+      "elapsed_s": 9.383
+    },
+    {
+      "key": "F7",
+      "t": 2904.007522,
+      "t_before": 2903.957417,
+      "t_after": 2904.057628,
+      "purpose": "start scored window (rotation_1)",
+      "elapsed_s": 12.566
+    },
+    {
+      "key": "F7",
+      "t": 2924.138133,
+      "t_before": 2924.088016,
+      "t_after": 2924.188251,
+      "purpose": "stop scored window (rotation_1)",
+      "elapsed_s": 32.697
+    },
+    {
+      "key": "F9",
+      "t": 2924.769272,
+      "t_before": 2924.719195,
+      "t_after": 2924.819349,
+      "purpose": "export scores (rotation_1, press 1)",
+      "elapsed_s": 33.328
+    },
+    {
+      "key": "F8",
+      "t": 2925.802723,
+      "t_before": 2925.752611,
+      "t_after": 2925.852834,
+      "purpose": "clear window (rotation_2)",
+      "elapsed_s": 34.362
+    },
+    {
+      "key": "F7",
+      "t": 2928.985339,
+      "t_before": 2928.935253,
+      "t_after": 2929.035426,
+      "purpose": "start scored window (rotation_2)",
+      "elapsed_s": 37.544
+    },
+    {
+      "key": "F7",
+      "t": 2949.1159,
+      "t_before": 2949.06581,
+      "t_after": 2949.16599,
+      "purpose": "stop scored window (rotation_2)",
+      "elapsed_s": 57.675
+    },
+    {
+      "key": "F9",
+      "t": 2949.746979,
+      "t_before": 2949.69687,
+      "t_after": 2949.797088,
+      "purpose": "export scores (rotation_2, press 1)",
+      "elapsed_s": 58.306
+    }
+  ],
+  "launches": [
+    {
+      "role": "pose_gpu",
+      "log": "pose_gpu.log",
+      "cmd": [
+        "/home/minsu/miniforge3/envs/rm-vision/bin/python",
+        "/home/minsu/RM/hnurmvision_edu/scripts/pose_gpu_server.py",
+        "--weights",
+        "models/armor_pose_final_v3_best.pt",
+        "--socket",
+        "/tmp/dsh_eval/final_release/hybrid_rotation/pose.sock",
+        "--ready",
+        "/tmp/dsh_eval/final_release/hybrid_rotation/cuda_ready.json"
+      ],
+      "pid": 17420,
+      "started_monotonic": 2891.493858,
+      "started_after_run_s": 0.053
+    },
+    {
+      "role": "gt_logger",
+      "log": "gt_logger.log",
+      "cmd": [
+        "/usr/bin/python3",
+        "/home/minsu/RM/hnurmvision_edu/experiments/gt_logger.py",
+        "/tmp/dsh_eval/final_release/hybrid_rotation/gt.jsonl",
+        "--seconds",
+        "218.0"
+      ],
+      "pid": 17459,
+      "started_monotonic": 2893.266305,
+      "started_after_run_s": 1.825
+    },
+    {
+      "role": "simulator",
+      "log": "simulator.log",
+      "cmd": [
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/bin/daedalus"
+      ],
+      "pid": 17460,
+      "started_monotonic": 2893.266681,
+      "started_after_run_s": 1.825
+    },
+    {
+      "role": "training",
+      "log": "training.log",
+      "cmd": [
+        "build/training",
+        "/tmp/dsh_eval/final_release/hybrid_rotation/simulation.yaml"
+      ],
+      "pid": 17547,
+      "started_monotonic": 2893.681689,
+      "started_after_run_s": 2.24
+    }
+  ],
+  "attempts": [
+    {
+      "scene": "rotation",
+      "attempt": 1,
+      "score_slot": 2,
+      "status": "ok",
+      "failures": [],
+      "retries": [],
+      "panel_png": "/tmp/dsh_eval/final_release/hybrid_rotation/rotation_1_panel.png",
+      "scores_json": "/tmp/dsh_eval/final_release/hybrid_rotation/rotation_1_scores.json",
+      "stem": "rotation_1",
+      "start": 2904.0075224385,
+      "end": 2924.138133,
+      "wall_seconds": 20.13061070249978,
+      "score": {
+        "accuracy_percent": 98.86363636363636,
+        "damage": 1740.0,
+        "dps": 86.43087951677786,
+        "hits": 174,
+        "off_target": 0,
+        "shots": 176,
+        "target": 2,
+        "test_seconds": 20.131693784999992
+      },
+      "export": {
+        "damage_per_hit": 10.0
+      },
+      "scored_ok": true,
+      "other_slots_clean": true
+    },
+    {
+      "scene": "rotation",
+      "attempt": 2,
+      "score_slot": 2,
+      "status": "ok",
+      "failures": [],
+      "retries": [],
+      "panel_png": "/tmp/dsh_eval/final_release/hybrid_rotation/rotation_2_panel.png",
+      "scores_json": "/tmp/dsh_eval/final_release/hybrid_rotation/rotation_2_scores.json",
+      "stem": "rotation_2",
+      "start": 2928.9853394225,
+      "end": 2949.1159,
+      "wall_seconds": 20.13056063699969,
+      "score": {
+        "accuracy_percent": 94.35028248587571,
+        "damage": 1670.0,
+        "dps": 82.94262025865136,
+        "hits": 167,
+        "off_target": 0,
+        "shots": 177,
+        "target": 2,
+        "test_seconds": 20.134401286000006
+      },
+      "export": {
+        "damage_per_hit": 10.0
+      },
+      "scored_ok": true,
+      "other_slots_clean": true
+    }
+  ],
+  "failures": [],
+  "training_restarts": [],
+  "cleanup_killed": [],
+  "process_returns": [
+    {
+      "role": "pose_gpu",
+      "pid": 17420,
+      "started_monotonic": 2891.493856,
+      "returncode": 0
+    },
+    {
+      "role": "gt_logger",
+      "pid": 17459,
+      "started_monotonic": 2893.266302,
+      "returncode": 0
+    },
+    {
+      "role": "simulator",
+      "pid": 17460,
+      "started_monotonic": 2893.26668,
+      "returncode": -6
+    },
+    {
+      "role": "training",
+      "pid": 17547,
+      "started_monotonic": 2893.681681,
+      "returncode": 0
+    }
+  ],
+  "notes": [
+    "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+  ],
+  "provenance": "provenance.json"
+}

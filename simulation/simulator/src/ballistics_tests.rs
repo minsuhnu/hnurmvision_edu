@@ -1018,5 +1018,376 @@ fn classification_matrix(segmented: bool) {
 
 #[test]
 fn analytic_false_positive_negative_matrix_long_sweep() { classification_matrix(false); }
+/// Replays every logged launch/segment/impact from a real simulator session
+/// against the actual shipped mesh geometry. Used to measure how many logged
+/// QueryFailure shots are recovered and whether existing Armor hits keep their
+/// target and timing. Requires HIT_REPLAY_LOG to point at a hits.jsonl.
+/// Reproduces the QueryFailure-recovery evidence on a recorded session.
+///
+/// Run with:
+///   HIT_REPLAY_LOG=/path/to/hits.jsonl \
+///   cargo test --release --features ros2 --bin daedalus \
+///     ballistics::tests::replay_logged_session_against_production_meshes -- \
+///     --ignored --exact --nocapture
+#[test]
+#[ignore = "needs HIT_REPLAY_LOG pointing at a recorded hits.jsonl"]
+fn replay_logged_session_against_production_meshes() {
+    let Ok(path) = std::env::var("HIT_REPLAY_LOG") else {
+        return;
+    };
+    let text = std::fs::read_to_string(&path).expect("hits.jsonl");
+    type Shot = (
+        Option<serde_json::Value>,
+        Vec<serde_json::Value>,
+        Option<serde_json::Value>,
+    );
+    let mut shots: std::collections::BTreeMap<u64, Shot> = Default::default();
+    for line in text.lines() {
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(line) else {
+            continue;
+        };
+        let Some(id) = value.get("shot_id").and_then(|v| v.as_u64()) else {
+            continue;
+        };
+        if value.get("shadow").and_then(|v| v.as_bool()).unwrap_or(false) {
+            continue;
+        }
+        let shot = shots.entry(id).or_default();
+        match value.get("event").and_then(|v| v.as_str()) {
+            Some("launch") => shot.0 = Some(value),
+            Some("segment") => shot.1.push(value),
+            Some("impact") => shot.2 = Some(value),
+            _ => {}
+        }
+    }
+
+    let targets_x: f32 = std::env::var("HIT_REPLAY_TARGETS_X")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(-6.5);
+    let rotation_speed: f32 = std::env::var("HIT_REPLAY_ROTATION_SPEED")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(2.0);
+    let centers = [
+        Vec3::new(targets_x, 0.0, -2.0),
+        Vec3::new(targets_x, 0.0, 0.0),
+        Vec3::new(targets_x, 0.0, 2.0),
+    ];
+    let mut app = app();
+    for kind in 0..3 {
+        load_vehicle(&mut app, TrainingTarget { kind, center: centers[kind] });
+    }
+    app.finish();
+    app.cleanup();
+    app.update();
+    app.update();
+    {
+        let mut config = app.world_mut().resource_mut::<SimulationConfig>();
+        config.training.solo_target = true;
+        config.training.targets_x = targets_x;
+        config.training.rotation_speed = rotation_speed;
+        if let Ok(value) = std::env::var("HIT_REPLAY_TRANSLATION_AMPLITUDE") {
+            config.training.translation_amplitude = value.parse().unwrap();
+        }
+        if let Ok(value) = std::env::var("HIT_REPLAY_TRANSLATION_PERIOD") {
+            config.training.translation_period = value.parse().unwrap();
+        }
+    }
+    let config = app.world().resource::<SimulationConfig>().training.clone();
+    let target_kinds: std::collections::HashMap<Entity, usize> = {
+        let world = app.world_mut();
+        let mut query = world.query::<(Entity, &TrainingTarget)>();
+        query
+            .iter(world)
+            .map(|(entity, target)| (entity, target.kind))
+            .collect()
+    };
+    let geometries: Vec<(Entity, Entity, SharedShape, Option<Vec3>, f32, ImpactKind)> = {
+        let registry = app.world().resource::<HitGeometry>();
+        registry
+            .0
+            .iter()
+            .map(|(id, g)| (*id, g.root, g.shape.clone(), g.front, g.bound, g.kind))
+            .collect()
+    };
+    let vec3 = |value: &serde_json::Value| -> Vec3 {
+        let array = value.as_array().unwrap();
+        Vec3::new(
+            array[0].as_f64().unwrap() as f32,
+            array[1].as_f64().unwrap() as f32,
+            array[2].as_f64().unwrap() as f32,
+        )
+    };
+    let f32_of = |value: &serde_json::Value, key: &str| value[key].as_f64().unwrap() as f32;
+    let gravity = Vec3::new(0.0, -9.810_000_419_616_7, 0.0);
+
+    let build_objects = |t: f64, dt: f32, selected: usize| -> Vec<MovingShape> {
+        geometries
+            .iter()
+            .filter_map(|(id, root, shape, front, bound, kind)| {
+                let target_kind = *target_kinds.get(root)?;
+                if config.solo_target && target_kind != selected {
+                    return None;
+                }
+                let target = TrainingTarget { kind: target_kind, center: centers[target_kind] };
+                let (p0, q0) = target.pose_at(&config, selected, t);
+                let (p1, _) = target.pose_at(&config, selected, t + dt as f64);
+                let omega = if target_kind == 2 {
+                    Vec3::Y * config.rotation_speed
+                } else {
+                    Vec3::ZERO
+                };
+                Some(MovingShape {
+                    id: *id,
+                    shape: shape.clone(),
+                    motion: NonlinearRigidMotion::new(
+                        pose(p0, q0),
+                        Vec3::ZERO,
+                        (p1 - p0) / dt,
+                        omega,
+                    ),
+                    front: *front,
+                    kind: *kind,
+                    target: Some(target_kind),
+                    bound: *bound,
+                })
+            })
+            .collect()
+    };
+
+    #[derive(Default)]
+    struct Stats {
+        armor_checked: usize,
+        armor_same: usize,
+        armor_changed: Vec<String>,
+        qf_checked: usize,
+        qf_recovered: usize,
+        qf_still_failed: Vec<String>,
+        qf_kinds: std::collections::BTreeMap<String, usize>,
+        qf_examples: Vec<String>,
+        qf_body: Vec<String>,
+        armor_max_time_error: f64,
+        armor_bad_kind: Vec<String>,
+        by_logged: std::collections::BTreeMap<String, std::collections::BTreeMap<String, usize>>,
+        replay_qf: usize,
+        scan_exhausted: u64,
+        scans: u64,
+        scan_steps: u64,
+    }
+    let mut stats = Stats::default();
+    let started = std::time::Instant::now();
+    for (id, (launch, segments, impact)) in &shots {
+        let (Some(launch), Some(impact)) = (launch, impact) else {
+            continue;
+        };
+        let logged_kind = impact["kind"].as_str().unwrap_or("");
+        if !matches!(logged_kind, "Armor" | "QueryFailure" | "Body") {
+            continue;
+        }
+        let selected = launch["selected"].as_u64().unwrap() as usize;
+        let radius = f32_of(launch, "radius");
+        let mut outcome = String::from("Expired");
+        let mut hit_target = None;
+        let mut hit_at = 0.0_f64;
+        let mut diagnostics = BallisticDiagnostics::default();
+        for (index, segment) in segments.iter().enumerate() {
+            let t = segment["t"].as_f64().unwrap();
+            let dt = f32_of(segment, "dt");
+            let start = vec3(&segment["start"]);
+            let end = vec3(&segment["end"]);
+            let velocity = vec3(&segment["velocity"]);
+            // Non-terminal segments are logged after the update: the recorded
+            // velocity is the segment-end velocity. Terminal segments keep the
+            // segment-start velocity because position stops at the impact.
+            let expected_end = start + velocity * dt - 0.5 * gravity * dt * dt;
+            let terminal = (end - expected_end).length() > 1.0e-5;
+            let displacement = if terminal {
+                velocity * dt + 0.5 * gravity * dt * dt
+            } else {
+                end - start
+            };
+            let objects = build_objects(t, dt, selected);
+            let result = first_hit(
+                start,
+                displacement,
+                radius,
+                dt,
+                &objects,
+                &mut diagnostics,
+            );
+            match result {
+                Ok(None) => {}
+                Ok(Some(hit)) => {
+                    outcome = format!("{:?}", hit.kind);
+                    hit_target = hit.target;
+                    hit_at = t + hit.toi as f64;
+                    let _ = index;
+                    break;
+                }
+                Err(()) => {
+                    outcome = "QueryFailure".to_string();
+                    break;
+                }
+            }
+        }
+        stats.scan_exhausted += diagnostics.scan_exhausted;
+        stats.scans += diagnostics.scans;
+        stats.scan_steps += diagnostics.scan_steps;
+        *stats
+            .by_logged
+            .entry(logged_kind.to_string())
+            .or_default()
+            .entry(outcome.clone())
+            .or_default() += 1;
+        if outcome == "QueryFailure" {
+            stats.replay_qf += 1;
+        }
+        if logged_kind == "Armor" {
+            stats.armor_checked += 1;
+            let expected_target = impact["target"].as_u64().map(|v| v as usize);
+            if outcome == "Armor" && hit_target == expected_target {
+                stats.armor_same += 1;
+                let logged_t = impact["t"].as_f64().unwrap();
+                stats.armor_max_time_error = stats.armor_max_time_error.max((hit_at - logged_t).abs());
+            } else if stats.armor_changed.len() < 12 {
+                stats.armor_changed.push(format!(
+                    "shot={id} selected={selected} expected=Armor/{expected_target:?} got={outcome}/{hit_target:?} replay_hit_t={hit_at:.3} logged_t={:.3}",
+                    impact["t"].as_f64().unwrap()
+                ));
+            }
+        } else {
+            stats.qf_checked += 1;
+            *stats.qf_kinds.entry(outcome.clone()).or_default() += 1;
+            if outcome != "QueryFailure" {
+                stats.qf_recovered += 1;
+                if outcome == "Body" && stats.qf_body.len() < 24 {
+                    stats.qf_body.push(format!("shot={id} selected={selected} hit_t={hit_at:.4}"));
+                }
+                if stats.qf_examples.len() < 12 {
+                    stats.qf_examples.push(format!(
+                        "shot={id} selected={selected} got={outcome}/{hit_target:?} replay_hit_t={hit_at:.3} logged_qf_t={:.3}",
+                        impact["t"].as_f64().unwrap()
+                    ));
+                }
+            } else if stats.qf_still_failed.len() < 12 {
+                stats.qf_still_failed.push(format!("shot={id} selected={selected}"));
+            }
+        }
+    }
+    println!(
+        "REPLAY_SUMMARY {}",
+        serde_json::json!({
+            "log": path,
+            "shots": shots.len(),
+            "elapsed_s": started.elapsed().as_secs_f64(),
+            "armor_checked": stats.armor_checked,
+            "armor_same_target": stats.armor_same,
+            "armor_max_time_error": stats.armor_max_time_error,
+            "armor_changed": stats.armor_changed,
+            "armor_bad_kind": stats.armor_bad_kind,
+            "qf_checked": stats.qf_checked,
+            "qf_recovered": stats.qf_recovered,
+            "qf_kinds": stats.qf_kinds,
+            "qf_examples": stats.qf_examples,
+            "qf_body": stats.qf_body,
+            "qf_still_failed": stats.qf_still_failed,
+            "by_logged": stats.by_logged,
+            "replay_qf": stats.replay_qf,
+            "scan_exhausted": stats.scan_exhausted,
+            "scans": stats.scans,
+            "scan_steps": stats.scan_steps,
+        })
+    );
+}
+
+#[test]
+fn rotating_armor_impact_is_not_lost_to_query_failure() {
+    // Regression: a logged QueryFailure from a live rotation session
+    // (r62_rot shot 35, targets_x=-6.5, rotation_speed=2.0, selected=2).
+    // Before the fix the nonlinear swept query against the rotating armor
+    // returned ShapeCastStatus::Failed, exhausted the retry subdivision and
+    // discarded the whole shot as QueryFailure even though this segment is the
+    // exact first frame of a front-plate hit. The conservative rescan must
+    // recover the armor impact.
+    let t = 4.843_749_806_209_156_f64;
+    let dt = 0.001_041_666_604_578_495_f32;
+    let position = Vec3::new(
+        -6.725_244_998_931_885,
+        -0.045_085_951_685_905_46,
+        0.032_227_326_184_511_185,
+    );
+    let velocity = Vec3::new(
+        24.999_156_951_904_297,
+        -1.605_222_225_189_209,
+        0.199_177_116_155_624_4,
+    );
+    let gravity = Vec3::new(0.0, -9.810_000_419_616_7, 0.0);
+    let displacement = velocity * dt + 0.5 * gravity * dt * dt;
+
+    let mut app = app();
+    let center = Vec3::new(-6.5, 0.0, 0.0);
+    load_vehicle(&mut app, TrainingTarget { kind: 2, center });
+    app.finish();
+    app.cleanup();
+    app.update();
+    app.update();
+
+    let config = app.world().resource::<SimulationConfig>().training.clone();
+    let target = TrainingTarget { kind: 2, center };
+    let (p0, q0) = target.pose_at(&config, 2, t);
+    let (p1, _) = target.pose_at(&config, 2, t + dt as f64);
+    let registry = app.world().resource::<HitGeometry>();
+    let objects: Vec<MovingShape> = registry
+        .0
+        .iter()
+        .map(|(id, g)| MovingShape {
+            id: *id,
+            shape: g.shape.clone(),
+            motion: NonlinearRigidMotion::new(
+                pose(p0, q0),
+                Vec3::ZERO,
+                (p1 - p0) / dt,
+                Vec3::Y * config.rotation_speed,
+            ),
+            front: g.front,
+            kind: g.kind,
+            target: Some(2),
+            bound: g.bound,
+        })
+        .collect();
+    assert_eq!(objects.len(), 10);
+    let mut diagnostics = BallisticDiagnostics::default();
+    let result = first_hit(position, displacement, 0.0085, dt, &objects, &mut diagnostics);
+    let hit = result.expect("the logged QueryFailure must not be returned again");
+    let hit = hit.expect("the logged QueryFailure segment must resolve as a hit");
+    assert_eq!(hit.kind, ImpactKind::Armor);
+    assert_eq!(hit.target, Some(2));
+}
+
+#[test]
+fn shallow_corner_clip_is_not_a_silent_miss() {
+    // Parry's linear cast returns None when a sphere clips a plate corner by a
+    // few millimetres (GJK stops with the centre still outside the box, even
+    // though the closest approach is inside the radius). The conservative scan
+    // must still report the front-face contact and must not invent hits for
+    // genuinely clear misses.
+    let dt = 0.2_f32;
+    let radius = 0.0085_f32;
+    let start = Vec3::new(1.0, -17.0 * 0.004, 15.0 * 0.004);
+    let displacement = Vec3::NEG_X * 2.0;
+    let mut diagnostics = BallisticDiagnostics::default();
+    let hit = first_hit(start, displacement, radius, dt, &[plate(1, 0.0)], &mut diagnostics)
+        .expect("scan must converge")
+        .expect("corner clip must be detected");
+    assert_eq!(hit.kind, ImpactKind::Armor);
+    assert_eq!(diagnostics.scan_exhausted, 0);
+    let clear_miss = Vec3::new(1.0, 0.077, 0.0);
+    assert!(
+        first_hit(clear_miss, displacement, radius, dt, &[plate(1, 0.0)], &mut BallisticDiagnostics::default())
+            .expect("scan must converge")
+            .is_none()
+    );
+}
 #[test]
 fn analytic_false_positive_negative_matrix_production_segments() { classification_matrix(true); }

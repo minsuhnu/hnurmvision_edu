@@ -1,0 +1,65 @@
+{
+  "out": "/tmp/dsh_eval/final_release/hybrid_far",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/dsh_eval/final_release/hybrid_far --detector hybrid --scenes static --sim-set training.targets_x=-5.0 --seconds 20 --attempts 2 --attempt-retries 1 --settle 3 --lock --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim simulation/simulator/bin/daedalus --weights models/armor_pose_final_v3_best.pt --pose-python /home/minsu/miniforge3/envs/rm-vision/bin/python",
+  "started_at_epoch": 1796311727.585,
+  "wall_seconds": 58.802,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "static"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "hybrid",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "static_1": {
+      "scene": "static",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 180,
+      "hits": 180,
+      "accuracy_percent": 100.0,
+      "dps": 89.3830442629403,
+      "off_target": 0,
+      "test_seconds": 20.138047600000014
+    },
+    "static_2": {
+      "scene": "static",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 186,
+      "hits": 186,
+      "accuracy_percent": 100.0,
+      "dps": 92.38909068669437,
+      "off_target": 0,
+      "test_seconds": 20.132247067
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "pose_gpu@16837": 0,
+    "gt_logger@16876": 0,
+    "simulator@16877": -6,
+    "training@16964": 0
+  },
+  "notes": [
+    "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+  ],
+  "artifacts": {
+    "run_json": "/tmp/dsh_eval/final_release/hybrid_far/run.json",
+    "gt_jsonl": "/tmp/dsh_eval/final_release/hybrid_far/gt.jsonl",
+    "panel_pngs": [
+      "/tmp/dsh_eval/final_release/hybrid_far/static_1_panel.png",
+      "/tmp/dsh_eval/final_release/hybrid_far/static_2_panel.png"
+    ],
+    "scores_jsons": [
+      "/tmp/dsh_eval/final_release/hybrid_far/static_1_scores.json",
+      "/tmp/dsh_eval/final_release/hybrid_far/static_2_scores.json"
+    ]
+  }
+}

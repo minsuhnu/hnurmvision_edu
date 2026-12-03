@@ -252,6 +252,15 @@ PnpResult solve_pnp_observation(const PnpInput& input, const CameraCalibration& 
         result.candidates.push_back(evaluate_pnp_candidate(input, calibration, rvec, tvec, static_cast<int>(i)));
       }
     }
+    // 可选：把 SOLVEPNP_ITERATIVE 的解并入候选集（默认关）。
+    if (options.include_iterative) {
+      cv::Vec3d rvec, tvec;
+      if (cv::solvePnP(objects, images, calibration.matrix, calibration.distortion, rvec, tvec, false,
+                       cv::SOLVEPNP_ITERATIVE)) {
+        result.candidates.push_back(evaluate_pnp_candidate(
+            input, calibration, rvec, tvec, static_cast<int>(result.candidates.size())));
+      }
+    }
     std::vector<const PnpCandidate*> usable;
     result.fit_quality_assessed = options.max_reprojection_rmse_px.has_value();
     for (auto& candidate : result.candidates) {

@@ -2,6 +2,8 @@
 /assets/*.avi
 /assets/*.mp4
 *.log
+__pycache__/
+*.pyc
 .vscode/
 .idea/
 
@@ -22,3 +24,28 @@
 
 # Local simulation diagnostics
 /simulation/outputs/
+# ---------------------------------------------------------------------------
+# 同步到 GitHub 时的体积策略（2026-11-25）
+# 逐发弹道/真值原始日志单文件 30–60 MB，全部加起来 >3 GB，且都能用
+# experiments/run.sh + analyze_run.py 重新生成；仓库只保留面板截图、
+# summary/run/scores JSON、CSV 与报告，原始 jsonl 留在本地。
+# ---------------------------------------------------------------------------
+**/hits.jsonl
+**/gt.jsonl
+**/detections.jsonl
+**/io.jsonl
+**/timing.jsonl
+**/aim.jsonl
+# 采图数据集 / 逐帧导出图像（GB 级）
+/submission/lesson04_evidence/
+**/dataset/
+**/dataset_raw/
+/experiments/round7/*/dataset/
+**/images/
+# 外观扰动实验的输入图（48 张源图 × 7 条件的重采样，可由 appearance_check.py 重建）
+/submission/assessment_20261124_irK8Rd/appearance/*/
+# codex round8-10 的相机观察逐帧记录与日志体积很小（每份 ~55 KB），是交付一部分，
+# 单独放行；`*.log` 的全局规则在下面被这两条豁免覆盖。
+!submission/round8_20261125/**
+!submission/round9_20261125/**
+!submission/round10_20261125/**

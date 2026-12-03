@@ -1,0 +1,63 @@
+{
+  "out": "/tmp/dsh_eval/final_release/hybrid_translation",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/dsh_eval/final_release/hybrid_translation --detector hybrid --scenes translation --sim-set training.targets_x=-6.5 --sim-set training.translation_amplitude=0.5 --sim-set training.translation_period=3.14159265 --seconds 20 --attempts 2 --attempt-retries 1 --settle 3 --lock --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim simulation/simulator/bin/daedalus --weights models/armor_pose_final_v3_best.pt --pose-python /home/minsu/miniforge3/envs/rm-vision/bin/python",
+  "started_at_epoch": 1796311786.592,
+  "wall_seconds": 59.288,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "translation"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "hybrid",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "translation_1": {
+      "scene": "translation",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 182,
+      "hits": 176,
+      "accuracy_percent": 96.7032967032967,
+      "dps": 87.41060990730021,
+      "off_target": 0,
+      "test_seconds": 20.134855503999994
+    },
+    "translation_2": {
+      "scene": "translation",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 182,
+      "hits": 175,
+      "accuracy_percent": 96.15384615384616,
+      "dps": 86.91749948746114,
+      "off_target": 0,
+      "test_seconds": 20.134035267000034
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "pose_gpu@17242": 0,
+    "gt_logger@17281": 0,
+    "simulator@17282": -11,
+    "training@17369": 0
+  },
+  "notes": [],
+  "artifacts": {
+    "run_json": "/tmp/dsh_eval/final_release/hybrid_translation/run.json",
+    "gt_jsonl": "/tmp/dsh_eval/final_release/hybrid_translation/gt.jsonl",
+    "panel_pngs": [
+      "/tmp/dsh_eval/final_release/hybrid_translation/translation_1_panel.png",
+      "/tmp/dsh_eval/final_release/hybrid_translation/translation_2_panel.png"
+    ],
+    "scores_jsons": [
+      "/tmp/dsh_eval/final_release/hybrid_translation/translation_1_scores.json",
+      "/tmp/dsh_eval/final_release/hybrid_translation/translation_2_scores.json"
+    ]
+  }
+}
