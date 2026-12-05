@@ -370,6 +370,11 @@ TrackingState load_tracking_state(const std::string& path) {
         motion.history_s = node["history_ms"].as<double>() / 1000.0;
       motion.smooth_range = node["smooth_range"].as<bool>(false);
     }
+    // 2026-12-05 A/B：模型验证时域（默认沿用 YAML=200 ms）。实际命中提前量 =
+    // image_age + aim_lead + lead_bias + 弹道飞行 ≈ 250–280 ms；用 260 ms 验证更接近
+    // 真实落点误差，减少"二次模型在 200 ms 内局部占优、长时外推更差"的误选。
+    motion.validation_horizon_s = environment_double(
+        "RM_MOTION_VALID_HORIZON_MS", motion.validation_horizon_s * 1000.0) / 1000.0;
     if (!std::isfinite(motion.history_s) || motion.history_s < 0.5 || motion.history_s > 4.0)
       throw std::runtime_error("invalid motion model history_s");
     if (!std::isfinite(motion.validation_horizon_s) || motion.validation_horizon_s <= 0 ||
@@ -1224,13 +1229,37 @@ std::optional<Target> update_lightbar_track(const std::vector<Armor>& armors, Ti
   observation.normal = plate_normal;
   observation.has_normal = plate_normal.allFinite() && plate_normal.norm() > 0.5;
   s.motion_bank.observe(observation);
+  // 2026-12-05：记录"最近一次运动模型判定目标在平移"的时刻（正弦/二次模型有效）。
+  // 下面的旋转瞄准旁路用它判断当前目标是不是平移靶：真旋转靶上运动模型为 NONE
+  // （离线 2645/2647 帧），平移靶上则长期有效。
+  {
+    const auto motion_now = s.motion_bank.current();
+    if (motion_now && motion_now->valid &&
+        (motion_now->kind == MotionKind::Sinusoid ||
+         motion_now->kind == MotionKind::Quadratic)) {
+      s.last_translation_motion_t = steady_seconds(t);
+    }
+  }
   // 整车旋转估计：喂入本帧板心 + 朝外法线，得到转轴/半径/角速度/相位。
   s.rotation_estimator.observe(steady_seconds(t), raw_position, plate_normal);
-  if (const auto estimate = s.rotation_estimator.estimate(); estimate && estimate->valid) {
+  // 2026-12-05：平移靶伪旋转瞄准旁路（env RM_ROT_AIM_MOTION_GUARD=0 回退旧行为）。
+  // 运动模型库最近 0.5 s 内给出正弦/二次模型 => 目标是平移靶；此时旋转估计器偶发
+  // valid（鬼影法线骗过 normal-span 门）会把瞄准切成"旋转槽位"预测，实测瞄偏
+  // 0.3–0.76 m 且开火门控全开（2/5 平移会话出现，单次 4–7 发全丢）。真旋转靶上该
+  // 判据恒为真，因此对旋转无感。
+  static const bool rot_aim_motion_guard = [] {
+    const char* value = std::getenv("RM_ROT_AIM_MOTION_GUARD");
+    return value == nullptr || *value == '\0' || std::string(value) != "0";
+  }();
+  const bool rotation_aim_allowed =
+      !rot_aim_motion_guard ||
+      steady_seconds(t) - s.last_translation_motion_t > 0.5;
+  if (const auto estimate = s.rotation_estimator.estimate();
+      estimate && estimate->valid && rotation_aim_allowed) {
     next.rotation = *estimate;
     s.last_rotation = *estimate;
     ++s.rotation_streak;
-  } else if (s.last_rotation.valid &&
+  } else if (s.last_rotation.valid && rotation_aim_allowed &&
              steady_seconds(t) - s.last_rotation.anchor_t <=
                  s.parameters.rotation.latch_s) {
     // 估计器偶发不通过：沿用最近一次有效结果（默认 250 ms = 旧行为；W5 改成
@@ -1241,6 +1270,8 @@ std::optional<Target> update_lightbar_track(const std::vector<Armor>& armors, Ti
     // 真正丢目标仍走 miss()/coast 的短时外推，不会把静止/平移靶拖进整车模型。
     next.rotation = s.last_rotation;
   } else {
+    // 旁路触发（平移靶）或估计器失效超时：清空锁存，避免 0.45 s 的虚假旋转
+    // 通过 latch 继续喂给瞄准。真旋转靶下该分支与旧实现等价。
     s.last_rotation = RotationEstimate{};
     s.rotation_streak = 0;
   }

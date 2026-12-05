@@ -134,6 +134,7 @@ class MotionBank {
     Eigen::Vector3d normal;
     bool has_normal;
     bool discontinuity = false;  // 与上一条样本之间发生了换板/跳变
+    bool big_jump = false;       // 与上一条样本之间跳变 >0.6 m（重捕鬼影/坏关联）
   };
   std::optional<TargetMotion> fit(MotionKind kind, double cutoff) const;
   std::vector<Point> points(double cutoff, const Frame& frame, Eigen::Vector3d* anchor_position,

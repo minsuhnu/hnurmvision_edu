@@ -113,7 +113,12 @@ motion_model:
   # 2026-11-27 A/B（平移 2×20 s）：1600 mean 81.17 / best 83.36；2600 mean 84.71 / best 87.99
   # → 采纳 2600（正弦窗首次真正覆盖 0.83 个周期）。数据见 docs/fix_ab_results_20261127.md §4.7。
   history_ms: 2600
-  validation_horizon_ms: 200
+  # 2026-12-05 A/B（DPS 优化）：200 -> 260。实际命中提前量 = image_age + aim_lead +
+  # lead_bias + 弹道飞行 ≈ 250–280 ms；在 200 ms 验证时二次模型常局部占优，但到真实
+  # 落点时刻误差更大。平移 A/B（2 arms x 2 rounds x 2 attempts）：Δbest +3.97、
+  # Δmean +2.86 DPS，命中率 95.4% -> 97.5%；旋转/近距非回归 PASS、远距 PASS（-0.94
+  # mean 在 guard band 内、命中率均 100%）。可用 env RM_MOTION_VALID_HORIZON_MS 覆盖。
+  validation_horizon_ms: 260
   # Round13 的获胜值就是 80（当时写在代码默认值里，没进 yaml）；60 会让平移靶 7–16%
   # 的帧退化为"无模型"（非 QF 命中率 42–62% vs 正弦模型 98–100%）。
   max_error_mm: 80

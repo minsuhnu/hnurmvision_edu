@@ -1,0 +1,61 @@
+{
+  "out": "/tmp/rm_work/final_20261205/translation",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/rm_work/final_20261205/translation --scenes translation --seconds 20 --attempts 2 --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim-set training.targets_x=-6.5 --sim-set training.translation_amplitude=0.5 --sim-set training.translation_period=3.14159265 --lock --no-screenshot",
+  "started_at_epoch": 1796440099.111,
+  "wall_seconds": 54.622,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "translation"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "opencv",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "translation_1": {
+      "scene": "translation",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 183,
+      "hits": 173,
+      "accuracy_percent": 94.53551912568307,
+      "dps": 85.93112467191526,
+      "off_target": 0,
+      "test_seconds": 20.132402625999998
+    },
+    "translation_2": {
+      "scene": "translation",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 183,
+      "hits": 176,
+      "accuracy_percent": 96.17486338797814,
+      "dps": 87.48131989505951,
+      "off_target": 0,
+      "test_seconds": 20.118580767999998
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "gt_logger@29042": 0,
+    "simulator@29043": -6,
+    "training@29133": 0
+  },
+  "notes": [
+    "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+  ],
+  "artifacts": {
+    "run_json": "/tmp/rm_work/final_20261205/translation/run.json",
+    "gt_jsonl": "/tmp/rm_work/final_20261205/translation/gt.jsonl",
+    "panel_pngs": [],
+    "scores_jsons": [
+      "/tmp/rm_work/final_20261205/translation/translation_1_scores.json",
+      "/tmp/rm_work/final_20261205/translation/translation_2_scores.json"
+    ]
+  }
+}

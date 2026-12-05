@@ -1,0 +1,59 @@
+{
+  "out": "/tmp/rm_work/final_20261205/near",
+  "ok": true,
+  "command": "experiments/bench.py --out /tmp/rm_work/final_20261205/near --scenes static --seconds 20 --attempts 2 --binary build/training --tracking configs/lesson05_tracking.yaml --sim-yaml configs/simulation.yaml --sim-set training.targets_x=-8.0 --lock --no-screenshot",
+  "started_at_epoch": 1796439990.759,
+  "wall_seconds": 53.988,
+  "lock_wait_seconds": 0.0,
+  "scenes": [
+    "static"
+  ],
+  "attempts_per_scene": 2,
+  "seconds_per_window": 20.0,
+  "detector": "opencv",
+  "observe_only": false,
+  "attempts_total": 2,
+  "attempts_ok": 2,
+  "scores": {
+    "static_1": {
+      "scene": "static",
+      "attempt": 1,
+      "status": "ok",
+      "shots": 186,
+      "hits": 186,
+      "accuracy_percent": 100.0,
+      "dps": 92.38601858181471,
+      "off_target": 0,
+      "test_seconds": 20.132916522999974
+    },
+    "static_2": {
+      "scene": "static",
+      "attempt": 2,
+      "status": "ok",
+      "shots": 183,
+      "hits": 183,
+      "accuracy_percent": 100.0,
+      "dps": 90.89180965789954,
+      "off_target": 0,
+      "test_seconds": 20.133827315000016
+    }
+  },
+  "training_restarts": [],
+  "failures": [],
+  "cleanup_killed": [],
+  "process_returns": {
+    "gt_logger@28746": 0,
+    "simulator@28747": -11,
+    "training@28851": 0
+  },
+  "notes": [],
+  "artifacts": {
+    "run_json": "/tmp/rm_work/final_20261205/near/run.json",
+    "gt_jsonl": "/tmp/rm_work/final_20261205/near/gt.jsonl",
+    "panel_pngs": [],
+    "scores_jsons": [
+      "/tmp/rm_work/final_20261205/near/static_1_scores.json",
+      "/tmp/rm_work/final_20261205/near/static_2_scores.json"
+    ]
+  }
+}

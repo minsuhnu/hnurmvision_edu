@@ -1,0 +1,1402 @@
+{
+  "schema": "rm-ab-eval/v1",
+  "generated_at": "2026-12-05T10:48:52+08:00",
+  "tool": {
+    "path": "experiments/ab_eval.py",
+    "sha256": "0bd427eef172259d8b8cbaf8199bcd98f957a3366d84db957b17143e9cb899ad"
+  },
+  "argv": [
+    "experiments/ab_eval.py",
+    "--out",
+    "/tmp/rm_work/ab_trans_v1",
+    "--mode",
+    "opencv",
+    "--phase",
+    "translation",
+    "--rounds",
+    "2",
+    "--attempts",
+    "2",
+    "--arm",
+    "base=binary:/tmp/rm_work/training_baseline_a29f8919,tracking:configs/lesson05_tracking.yaml",
+    "--arm",
+    "cand=binary:build/training,tracking:configs/lesson05_tracking.yaml,env:RM_MOTION_VALID_HORIZON_MS=260",
+    "--no-record"
+  ],
+  "cwd": "/home/minsu/RM/hnurmvision_edu",
+  "mode": "opencv",
+  "scene": {
+    "mode": "phase",
+    "phase": "translation",
+    "scene": null,
+    "slug": "translation",
+    "scenes": [
+      "translation"
+    ],
+    "bench_scenes_arg": "translation",
+    "sim_sets": [
+      [
+        "training.targets_x",
+        "-6.5"
+      ],
+      [
+        "training.translation_amplitude",
+        "0.5"
+      ],
+      [
+        "training.translation_period",
+        "3.14159265"
+      ]
+    ],
+    "label": "平移 4.5 m（targets_x=-6.5，A=0.5 m，T=pi）",
+    "official_phase": true,
+    "mapping_exact": true,
+    "item_weight": 25,
+    "official_weights": {
+      "near": 20,
+      "far": 20,
+      "translation": 25,
+      "rotation": 35
+    },
+    "distance_m": 4.5,
+    "noise_key": "translation",
+    "noise": {
+      "range_dps": 9.9,
+      "range_low_dps": 5.5,
+      "label": "平移历史单发极差 5.5-9.9 DPS",
+      "recommended_rounds": 3
+    }
+  },
+  "protocol": {
+    "rounds": 2,
+    "attempts_per_arm_per_round": 2,
+    "attempt_retries": 1,
+    "seconds": 20.0,
+    "lock": true,
+    "record": false,
+    "order": [
+      {
+        "round": 1,
+        "order": [
+          "base",
+          "cand"
+        ]
+      },
+      {
+        "round": 2,
+        "order": [
+          "cand",
+          "base"
+        ]
+      }
+    ],
+    "baseline_arm": "base",
+    "official_weights": {
+      "near": 20,
+      "far": 20,
+      "translation": 25,
+      "rotation": 35
+    },
+    "official_rule": "每项 2 attempts x 20 s 取高；DPS=有效伤害/时长；权重 20/20/25/35"
+  },
+  "thresholds": {
+    "max_mean_drop_dps": 1.5,
+    "max_best_drop_dps": 1.0,
+    "max_hit_drop_pt": null
+  },
+  "global_env": {},
+  "git": {
+    "head": "a03e8308f9dee11ffc44680e02447d0df646b428",
+    "branch": "heads/final-20261203-full",
+    "status_porcelain": "M include/motion_predictor.hpp\n M include/tracking_state.hpp\n M src/lesson04_runtime.cpp\n M src/motion_predictor.cpp\n?? .doc_tools/\n?? \"20261205_\\350\\200\\203\\346\\240\\270\\351\\242\\235\\345\\244\\226\\345\\261\\225\\347\\244\\272\\345\\273\\272\\350\\256\\256.md\"\n?? deliverables/assessment_extra/\n?? submission/auto_aim_3m_dual_20261130/\n?? submission/auto_aim_demo_20261130/\n?? submission/final_acceptance_20261126/\n?? submission/final_acceptance_20261127/SHA256SUMS\n?? submission/final_acceptance_20261127/ab/\n?? submission/final_acceptance_20261127/analysis/\n?? submission/final_acceptance_20261127/docs/\n?? submission/final_acceptance_20261127/final_matrix/\n?? submission/final_acceptance_20261127/stability/\n?? submission/round24_20261130/baseline_provenance.json\n?? submission/round24_20261130/hybrid_final_matrix/\n?? submission/round24_20261130/hybrid_final_provenance.json\n?? submission/round24_20261130/opencv_final_matrix/\n?? submission/round24_20261130/opencv_final_provenance.json"
+  },
+  "inputs": {
+    "files": [
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/experiments/ab_eval.py",
+        "sha256": "0bd427eef172259d8b8cbaf8199bcd98f957a3366d84db957b17143e9cb899ad",
+        "size": 84211,
+        "roles": [
+          "tool"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/experiments/run.sh",
+        "sha256": "f25bc337597984a125d9402ef6bff9811bd40feae25cbcc64c4f9e31c86914f3",
+        "size": 461,
+        "roles": [
+          "runner"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/experiments/bench.py",
+        "sha256": "8ebd221edbe49f3f5db17530ad61eff8a0572228556eaec1ed132f3ec4f40c74",
+        "size": 40537,
+        "roles": [
+          "bench"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/configs/simulation.yaml",
+        "sha256": "5f206289283e62020d2c4ae5e75b22e4349f386316f012ab15d7adf656effafb",
+        "size": 2850,
+        "roles": [
+          "sim_yaml"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/simulation/simulator/config.toml",
+        "sha256": "c357784f391defad62d3cedc32a5ef1938cab2d2dfd53c45d277200e960cd01b",
+        "size": 5575,
+        "roles": [
+          "sim_config"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/configs/fastdds_local.xml",
+        "sha256": "ad076b4f5e707d8d596e2b076e213d13c1d1df69a1e697cf5d2eb56c10f8e22b",
+        "size": 868,
+        "roles": [
+          "fastdds_profile"
+        ]
+      },
+      {
+        "path": "/tmp/rm_work/training_baseline_a29f8919",
+        "sha256": "a29f8919c442f1b066551bcd7b99fe69873a418d0c13d766cb8ca34f333714bc",
+        "size": 1712560,
+        "roles": [
+          "arm[base].binary"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "sha256": "d836831e5108bdd50b9b6d6c1112d6566e3009b277a8bf6e4d8a862e59ad2229",
+        "size": 14082,
+        "roles": [
+          "arm[base].tracking",
+          "arm[cand].tracking"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "sha256": "5741cf3f0359fc0855bda3003e1824862abb75db7752d07570a5ebbed33251fa",
+        "size": 44192752,
+        "roles": [
+          "arm[base].sim_binary",
+          "arm[cand].sim_binary"
+        ]
+      },
+      {
+        "path": "/home/minsu/RM/hnurmvision_edu/build/training",
+        "sha256": "6948a1012253c698576bb411547c31de9e3119728c256e8deb761ddc72b6bedf",
+        "size": 1713992,
+        "roles": [
+          "arm[cand].binary"
+        ]
+      }
+    ]
+  },
+  "arms": {
+    "base": {
+      "name": "base",
+      "inputs": {
+        "binary": "/tmp/rm_work/training_baseline_a29f8919",
+        "tracking": "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "env": {},
+        "sim_binary": "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "weights": null,
+        "pose_python": null,
+        "note": ""
+      },
+      "expected_attempts": 4,
+      "sessions": 2,
+      "all_attempts_valid": true,
+      "per_round": [
+        {
+          "round": 1,
+          "session_complete": true,
+          "summary": {
+            "n_attempts": 2,
+            "n_valid": 2,
+            "best": 87.41501156582895,
+            "mean": 85.9255586406328,
+            "std": 2.1064045273286705,
+            "min": 84.43610571543665,
+            "max": 87.41501156582895,
+            "hits": 346,
+            "shots": 364,
+            "hit_rate_percent": 95.05494505494505,
+            "mean_accuracy_percent": 95.06687196208074,
+            "off_target": 0,
+            "dps_values": [
+              87.41501156582895,
+              84.43610571543665
+            ]
+          }
+        },
+        {
+          "round": 2,
+          "session_complete": true,
+          "summary": {
+            "n_attempts": 2,
+            "n_valid": 2,
+            "best": 86.99168330636303,
+            "mean": 85.96231220082305,
+            "std": 1.4557505781696158,
+            "min": 84.93294109528308,
+            "max": 86.99168330636303,
+            "hits": 346,
+            "shots": 361,
+            "hit_rate_percent": 95.8448753462604,
+            "mean_accuracy_percent": 95.8422862054147,
+            "off_target": 0,
+            "dps_values": [
+              84.93294109528308,
+              86.99168330636303
+            ]
+          }
+        }
+      ],
+      "n_attempts": 4,
+      "n_valid": 4,
+      "best": 87.41501156582895,
+      "mean": 85.94393542072793,
+      "std": 1.478456470194343,
+      "min": 84.43610571543665,
+      "max": 87.41501156582895,
+      "hits": 692,
+      "shots": 725,
+      "hit_rate_percent": 95.44827586206897,
+      "mean_accuracy_percent": 95.45457908374772,
+      "off_target": 0,
+      "dps_values": [
+        87.41501156582895,
+        84.43610571543665,
+        84.93294109528308,
+        86.99168330636303
+      ]
+    },
+    "cand": {
+      "name": "cand",
+      "inputs": {
+        "binary": "/home/minsu/RM/hnurmvision_edu/build/training",
+        "tracking": "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "env": {
+          "RM_MOTION_VALID_HORIZON_MS": "260"
+        },
+        "sim_binary": "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "weights": null,
+        "pose_python": null,
+        "note": ""
+      },
+      "expected_attempts": 4,
+      "sessions": 2,
+      "all_attempts_valid": true,
+      "per_round": [
+        {
+          "round": 1,
+          "session_complete": true,
+          "summary": {
+            "n_attempts": 2,
+            "n_valid": 2,
+            "best": 91.38380204305824,
+            "mean": 88.41054870301008,
+            "std": 4.204815197867221,
+            "min": 85.4372953629619,
+            "max": 91.38380204305824,
+            "hits": 356,
+            "shots": 366,
+            "hit_rate_percent": 97.26775956284153,
+            "mean_accuracy_percent": 97.24354188442587,
+            "off_target": 0,
+            "dps_values": [
+              85.4372953629619,
+              91.38380204305824
+            ]
+          }
+        },
+        {
+          "round": 2,
+          "session_complete": true,
+          "summary": {
+            "n_attempts": 2,
+            "n_valid": 2,
+            "best": 91.38397050662485,
+            "mean": 89.19000088338414,
+            "std": 3.102741596621594,
+            "min": 86.99603126014344,
+            "max": 91.38397050662485,
+            "hits": 359,
+            "shots": 367,
+            "hit_rate_percent": 97.82016348773843,
+            "mean_accuracy_percent": 97.81420765027323,
+            "off_target": 0,
+            "dps_values": [
+              86.99603126014344,
+              91.38397050662485
+            ]
+          }
+        }
+      ],
+      "n_attempts": 4,
+      "n_valid": 4,
+      "best": 91.38397050662485,
+      "mean": 88.8002747931971,
+      "std": 3.050411008651729,
+      "min": 85.4372953629619,
+      "max": 91.38397050662485,
+      "hits": 715,
+      "shots": 733,
+      "hit_rate_percent": 97.5443383356071,
+      "mean_accuracy_percent": 97.52887476734955,
+      "off_target": 0,
+      "dps_values": [
+        85.4372953629619,
+        91.38380204305824,
+        86.99603126014344,
+        91.38397050662485
+      ]
+    }
+  },
+  "order": [
+    {
+      "round": 1,
+      "order": [
+        "base",
+        "cand"
+      ]
+    },
+    {
+      "round": 2,
+      "order": [
+        "cand",
+        "base"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "round": 1,
+      "arm": "base",
+      "order_index": 1,
+      "scene": "translation",
+      "phase": "translation",
+      "run_dir": "/tmp/rm_work/ab_trans_v1/runs/r01/base/translation",
+      "log": "/tmp/rm_work/ab_trans_v1/logs/r01_base_translation.log",
+      "command": [
+        "bash",
+        "experiments/run.sh",
+        "--out",
+        "/tmp/rm_work/ab_trans_v1/runs/r01/base/translation",
+        "--detector",
+        "opencv",
+        "--seconds",
+        "20",
+        "--attempts",
+        "2",
+        "--attempt-retries",
+        "1",
+        "--lock",
+        "--binary",
+        "/tmp/rm_work/training_baseline_a29f8919",
+        "--tracking",
+        "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "--sim-yaml",
+        "/home/minsu/RM/hnurmvision_edu/configs/simulation.yaml",
+        "--sim",
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "--scenes",
+        "translation",
+        "--sim-set",
+        "training.targets_x=-6.5",
+        "--sim-set",
+        "training.translation_amplitude=0.5",
+        "--sim-set",
+        "training.translation_period=3.14159265"
+      ],
+      "cwd": "/home/minsu/RM/hnurmvision_edu",
+      "started_at": "2026-12-05T10:45:09+08:00",
+      "finished_at": "2026-12-05T10:46:06+08:00",
+      "elapsed_seconds": 55.89,
+      "returncode": 0,
+      "timed_out": false,
+      "launch_error": null,
+      "killed_leftovers": [],
+      "gpu": null,
+      "bench": {
+        "run_summary": "/tmp/rm_work/ab_trans_v1/runs/r01/base/translation/run_summary.json",
+        "run_json": "/tmp/rm_work/ab_trans_v1/runs/r01/base/translation/run.json",
+        "errors": [],
+        "summary_ok": true,
+        "attempts_total": 2,
+        "attempts_ok": 2,
+        "training_restarts": 0,
+        "lock_wait_seconds": 0.0,
+        "wall_seconds": 55.502,
+        "detector": "opencv",
+        "bench_failures": [],
+        "notes": [],
+        "process_returns": {
+          "gt_logger@24126": 0,
+          "simulator@24127": -11,
+          "training@24218": 0
+        },
+        "scenes": [
+          "translation"
+        ],
+        "attempts_per_scene": 2,
+        "seconds_per_window": 20.0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "arm": "base",
+          "session_index": 1,
+          "scene": "translation",
+          "attempt": 1,
+          "stem": "translation_1",
+          "status": "ok",
+          "dps": 87.41501156582895,
+          "hits": 176.0,
+          "shots": 181.0,
+          "accuracy_percent": 97.23756906077348,
+          "off_target": 0.0,
+          "test_seconds": 20.133841642000018,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 1,
+            "status": "ok",
+            "shots": 181,
+            "hits": 176,
+            "accuracy_percent": 97.23756906077348,
+            "dps": 87.41501156582895,
+            "off_target": 0,
+            "test_seconds": 20.133841642000018
+          },
+          "raw_scores_row": null
+        },
+        {
+          "round": 1,
+          "arm": "base",
+          "session_index": 1,
+          "scene": "translation",
+          "attempt": 2,
+          "stem": "translation_2",
+          "status": "ok",
+          "dps": 84.43610571543665,
+          "hits": 170.0,
+          "shots": 183.0,
+          "accuracy_percent": 92.89617486338798,
+          "off_target": 0.0,
+          "test_seconds": 20.133567098999986,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 2,
+            "status": "ok",
+            "shots": 183,
+            "hits": 170,
+            "accuracy_percent": 92.89617486338798,
+            "dps": 84.43610571543665,
+            "off_target": 0,
+            "test_seconds": 20.133567098999986
+          },
+          "raw_scores_row": null
+        }
+      ],
+      "stats": {
+        "n_attempts": 2,
+        "n_valid": 2,
+        "best": 87.41501156582895,
+        "mean": 85.9255586406328,
+        "std": 2.1064045273286705,
+        "min": 84.43610571543665,
+        "max": 87.41501156582895,
+        "hits": 346,
+        "shots": 364,
+        "hit_rate_percent": 95.05494505494505,
+        "mean_accuracy_percent": 95.06687196208074,
+        "off_target": 0,
+        "dps_values": [
+          87.41501156582895,
+          84.43610571543665
+        ]
+      },
+      "complete": true,
+      "complete_reasons": []
+    },
+    {
+      "round": 1,
+      "arm": "cand",
+      "order_index": 2,
+      "scene": "translation",
+      "phase": "translation",
+      "run_dir": "/tmp/rm_work/ab_trans_v1/runs/r01/cand/translation",
+      "log": "/tmp/rm_work/ab_trans_v1/logs/r01_cand_translation.log",
+      "command": [
+        "bash",
+        "experiments/run.sh",
+        "--out",
+        "/tmp/rm_work/ab_trans_v1/runs/r01/cand/translation",
+        "--detector",
+        "opencv",
+        "--seconds",
+        "20",
+        "--attempts",
+        "2",
+        "--attempt-retries",
+        "1",
+        "--lock",
+        "--binary",
+        "/home/minsu/RM/hnurmvision_edu/build/training",
+        "--tracking",
+        "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "--sim-yaml",
+        "/home/minsu/RM/hnurmvision_edu/configs/simulation.yaml",
+        "--sim",
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "--scenes",
+        "translation",
+        "--sim-set",
+        "training.targets_x=-6.5",
+        "--sim-set",
+        "training.translation_amplitude=0.5",
+        "--sim-set",
+        "training.translation_period=3.14159265",
+        "--env",
+        "RM_MOTION_VALID_HORIZON_MS=260"
+      ],
+      "cwd": "/home/minsu/RM/hnurmvision_edu",
+      "started_at": "2026-12-05T10:46:06+08:00",
+      "finished_at": "2026-12-05T10:47:01+08:00",
+      "elapsed_seconds": 55.54,
+      "returncode": 0,
+      "timed_out": false,
+      "launch_error": null,
+      "killed_leftovers": [],
+      "gpu": null,
+      "bench": {
+        "run_summary": "/tmp/rm_work/ab_trans_v1/runs/r01/cand/translation/run_summary.json",
+        "run_json": "/tmp/rm_work/ab_trans_v1/runs/r01/cand/translation/run.json",
+        "errors": [],
+        "summary_ok": true,
+        "attempts_total": 2,
+        "attempts_ok": 2,
+        "training_restarts": 0,
+        "lock_wait_seconds": 0.0,
+        "wall_seconds": 55.259,
+        "detector": "opencv",
+        "bench_failures": [],
+        "notes": [
+          "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+        ],
+        "process_returns": {
+          "gt_logger@24373": 0,
+          "simulator@24374": -6,
+          "training@24463": 0
+        },
+        "scenes": [
+          "translation"
+        ],
+        "attempts_per_scene": 2,
+        "seconds_per_window": 20.0
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "arm": "cand",
+          "session_index": 2,
+          "scene": "translation",
+          "attempt": 1,
+          "stem": "translation_1",
+          "status": "ok",
+          "dps": 85.4372953629619,
+          "hits": 172.0,
+          "shots": 181.0,
+          "accuracy_percent": 95.02762430939227,
+          "off_target": 0.0,
+          "test_seconds": 20.13172342000003,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 1,
+            "status": "ok",
+            "shots": 181,
+            "hits": 172,
+            "accuracy_percent": 95.02762430939227,
+            "dps": 85.4372953629619,
+            "off_target": 0,
+            "test_seconds": 20.13172342000003
+          },
+          "raw_scores_row": null
+        },
+        {
+          "round": 1,
+          "arm": "cand",
+          "session_index": 2,
+          "scene": "translation",
+          "attempt": 2,
+          "stem": "translation_2",
+          "status": "ok",
+          "dps": 91.38380204305824,
+          "hits": 184.0,
+          "shots": 185.0,
+          "accuracy_percent": 99.45945945945945,
+          "off_target": 0.0,
+          "test_seconds": 20.134859339000016,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 2,
+            "status": "ok",
+            "shots": 185,
+            "hits": 184,
+            "accuracy_percent": 99.45945945945945,
+            "dps": 91.38380204305824,
+            "off_target": 0,
+            "test_seconds": 20.134859339000016
+          },
+          "raw_scores_row": null
+        }
+      ],
+      "stats": {
+        "n_attempts": 2,
+        "n_valid": 2,
+        "best": 91.38380204305824,
+        "mean": 88.41054870301008,
+        "std": 4.204815197867221,
+        "min": 85.4372953629619,
+        "max": 91.38380204305824,
+        "hits": 356,
+        "shots": 366,
+        "hit_rate_percent": 97.26775956284153,
+        "mean_accuracy_percent": 97.24354188442587,
+        "off_target": 0,
+        "dps_values": [
+          85.4372953629619,
+          91.38380204305824
+        ]
+      },
+      "complete": true,
+      "complete_reasons": []
+    },
+    {
+      "round": 2,
+      "arm": "cand",
+      "order_index": 3,
+      "scene": "translation",
+      "phase": "translation",
+      "run_dir": "/tmp/rm_work/ab_trans_v1/runs/r02/cand/translation",
+      "log": "/tmp/rm_work/ab_trans_v1/logs/r02_cand_translation.log",
+      "command": [
+        "bash",
+        "experiments/run.sh",
+        "--out",
+        "/tmp/rm_work/ab_trans_v1/runs/r02/cand/translation",
+        "--detector",
+        "opencv",
+        "--seconds",
+        "20",
+        "--attempts",
+        "2",
+        "--attempt-retries",
+        "1",
+        "--lock",
+        "--binary",
+        "/home/minsu/RM/hnurmvision_edu/build/training",
+        "--tracking",
+        "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "--sim-yaml",
+        "/home/minsu/RM/hnurmvision_edu/configs/simulation.yaml",
+        "--sim",
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "--scenes",
+        "translation",
+        "--sim-set",
+        "training.targets_x=-6.5",
+        "--sim-set",
+        "training.translation_amplitude=0.5",
+        "--sim-set",
+        "training.translation_period=3.14159265",
+        "--env",
+        "RM_MOTION_VALID_HORIZON_MS=260"
+      ],
+      "cwd": "/home/minsu/RM/hnurmvision_edu",
+      "started_at": "2026-12-05T10:47:01+08:00",
+      "finished_at": "2026-12-05T10:47:57+08:00",
+      "elapsed_seconds": 55.44,
+      "returncode": 0,
+      "timed_out": false,
+      "launch_error": null,
+      "killed_leftovers": [],
+      "gpu": null,
+      "bench": {
+        "run_summary": "/tmp/rm_work/ab_trans_v1/runs/r02/cand/translation/run_summary.json",
+        "run_json": "/tmp/rm_work/ab_trans_v1/runs/r02/cand/translation/run.json",
+        "errors": [],
+        "summary_ok": true,
+        "attempts_total": 2,
+        "attempts_ok": 2,
+        "training_restarts": 0,
+        "lock_wait_seconds": 0.0,
+        "wall_seconds": 55.195,
+        "detector": "opencv",
+        "bench_failures": [],
+        "notes": [
+          "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+        ],
+        "process_returns": {
+          "gt_logger@24535": 0,
+          "simulator@24536": -6,
+          "training@24627": 0
+        },
+        "scenes": [
+          "translation"
+        ],
+        "attempts_per_scene": 2,
+        "seconds_per_window": 20.0
+      },
+      "attempts": [
+        {
+          "round": 2,
+          "arm": "cand",
+          "session_index": 3,
+          "scene": "translation",
+          "attempt": 1,
+          "stem": "translation_1",
+          "status": "ok",
+          "dps": 86.99603126014344,
+          "hits": 175.0,
+          "shots": 183.0,
+          "accuracy_percent": 95.62841530054645,
+          "off_target": 0.0,
+          "test_seconds": 20.115860167999973,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 1,
+            "status": "ok",
+            "shots": 183,
+            "hits": 175,
+            "accuracy_percent": 95.62841530054645,
+            "dps": 86.99603126014344,
+            "off_target": 0,
+            "test_seconds": 20.115860167999973
+          },
+          "raw_scores_row": null
+        },
+        {
+          "round": 2,
+          "arm": "cand",
+          "session_index": 3,
+          "scene": "translation",
+          "attempt": 2,
+          "stem": "translation_2",
+          "status": "ok",
+          "dps": 91.38397050662485,
+          "hits": 184.0,
+          "shots": 184.0,
+          "accuracy_percent": 100.0,
+          "off_target": 0.0,
+          "test_seconds": 20.134822221000015,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 2,
+            "status": "ok",
+            "shots": 184,
+            "hits": 184,
+            "accuracy_percent": 100.0,
+            "dps": 91.38397050662485,
+            "off_target": 0,
+            "test_seconds": 20.134822221000015
+          },
+          "raw_scores_row": null
+        }
+      ],
+      "stats": {
+        "n_attempts": 2,
+        "n_valid": 2,
+        "best": 91.38397050662485,
+        "mean": 89.19000088338414,
+        "std": 3.102741596621594,
+        "min": 86.99603126014344,
+        "max": 91.38397050662485,
+        "hits": 359,
+        "shots": 367,
+        "hit_rate_percent": 97.82016348773843,
+        "mean_accuracy_percent": 97.81420765027323,
+        "off_target": 0,
+        "dps_values": [
+          86.99603126014344,
+          91.38397050662485
+        ]
+      },
+      "complete": true,
+      "complete_reasons": []
+    },
+    {
+      "round": 2,
+      "arm": "base",
+      "order_index": 4,
+      "scene": "translation",
+      "phase": "translation",
+      "run_dir": "/tmp/rm_work/ab_trans_v1/runs/r02/base/translation",
+      "log": "/tmp/rm_work/ab_trans_v1/logs/r02_base_translation.log",
+      "command": [
+        "bash",
+        "experiments/run.sh",
+        "--out",
+        "/tmp/rm_work/ab_trans_v1/runs/r02/base/translation",
+        "--detector",
+        "opencv",
+        "--seconds",
+        "20",
+        "--attempts",
+        "2",
+        "--attempt-retries",
+        "1",
+        "--lock",
+        "--binary",
+        "/tmp/rm_work/training_baseline_a29f8919",
+        "--tracking",
+        "/home/minsu/RM/hnurmvision_edu/configs/lesson05_tracking.yaml",
+        "--sim-yaml",
+        "/home/minsu/RM/hnurmvision_edu/configs/simulation.yaml",
+        "--sim",
+        "/home/minsu/RM/hnurmvision_edu/simulation/simulator/target/release/daedalus",
+        "--scenes",
+        "translation",
+        "--sim-set",
+        "training.targets_x=-6.5",
+        "--sim-set",
+        "training.translation_amplitude=0.5",
+        "--sim-set",
+        "training.translation_period=3.14159265"
+      ],
+      "cwd": "/home/minsu/RM/hnurmvision_edu",
+      "started_at": "2026-12-05T10:47:57+08:00",
+      "finished_at": "2026-12-05T10:48:52+08:00",
+      "elapsed_seconds": 55.43,
+      "returncode": 0,
+      "timed_out": false,
+      "launch_error": null,
+      "killed_leftovers": [],
+      "gpu": null,
+      "bench": {
+        "run_summary": "/tmp/rm_work/ab_trans_v1/runs/r02/base/translation/run_summary.json",
+        "run_json": "/tmp/rm_work/ab_trans_v1/runs/r02/base/translation/run.json",
+        "errors": [],
+        "summary_ok": true,
+        "attempts_total": 2,
+        "attempts_ok": 2,
+        "training_restarts": 0,
+        "lock_wait_seconds": 0.0,
+        "wall_seconds": 55.217,
+        "detector": "opencv",
+        "bench_failures": [],
+        "notes": [
+          "simulator exited with SIGABRT during shutdown; scores were exported before this and are unaffected (known Daedalus shutdown behaviour)"
+        ],
+        "process_returns": {
+          "gt_logger@24700": 0,
+          "simulator@24701": -6,
+          "training@24790": 0
+        },
+        "scenes": [
+          "translation"
+        ],
+        "attempts_per_scene": 2,
+        "seconds_per_window": 20.0
+      },
+      "attempts": [
+        {
+          "round": 2,
+          "arm": "base",
+          "session_index": 4,
+          "scene": "translation",
+          "attempt": 1,
+          "stem": "translation_1",
+          "status": "ok",
+          "dps": 84.93294109528308,
+          "hits": 171.0,
+          "shots": 179.0,
+          "accuracy_percent": 95.53072625698324,
+          "off_target": 0.0,
+          "test_seconds": 20.133530970999992,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 1,
+            "status": "ok",
+            "shots": 179,
+            "hits": 171,
+            "accuracy_percent": 95.53072625698324,
+            "dps": 84.93294109528308,
+            "off_target": 0,
+            "test_seconds": 20.133530970999992
+          },
+          "raw_scores_row": null
+        },
+        {
+          "round": 2,
+          "arm": "base",
+          "session_index": 4,
+          "scene": "translation",
+          "attempt": 2,
+          "stem": "translation_2",
+          "status": "ok",
+          "dps": 86.99168330636303,
+          "hits": 175.0,
+          "shots": 182.0,
+          "accuracy_percent": 96.15384615384616,
+          "off_target": 0.0,
+          "test_seconds": 20.11686558399998,
+          "valid": true,
+          "invalid_reasons": [],
+          "score_source": "run_summary",
+          "scored_ok": true,
+          "other_slots_clean": true,
+          "bench_retries": [],
+          "raw_summary": {
+            "scene": "translation",
+            "attempt": 2,
+            "status": "ok",
+            "shots": 182,
+            "hits": 175,
+            "accuracy_percent": 96.15384615384616,
+            "dps": 86.99168330636303,
+            "off_target": 0,
+            "test_seconds": 20.11686558399998
+          },
+          "raw_scores_row": null
+        }
+      ],
+      "stats": {
+        "n_attempts": 2,
+        "n_valid": 2,
+        "best": 86.99168330636303,
+        "mean": 85.96231220082305,
+        "std": 1.4557505781696158,
+        "min": 84.93294109528308,
+        "max": 86.99168330636303,
+        "hits": 346,
+        "shots": 361,
+        "hit_rate_percent": 95.8448753462604,
+        "mean_accuracy_percent": 95.8422862054147,
+        "off_target": 0,
+        "dps_values": [
+          84.93294109528308,
+          86.99168330636303
+        ]
+      },
+      "complete": true,
+      "complete_reasons": []
+    }
+  ],
+  "all_attempts": [
+    {
+      "round": 1,
+      "arm": "base",
+      "session_index": 1,
+      "scene": "translation",
+      "attempt": 1,
+      "stem": "translation_1",
+      "status": "ok",
+      "dps": 87.41501156582895,
+      "hits": 176.0,
+      "shots": 181.0,
+      "accuracy_percent": 97.23756906077348,
+      "off_target": 0.0,
+      "test_seconds": 20.133841642000018,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 1,
+        "status": "ok",
+        "shots": 181,
+        "hits": 176,
+        "accuracy_percent": 97.23756906077348,
+        "dps": 87.41501156582895,
+        "off_target": 0,
+        "test_seconds": 20.133841642000018
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 1,
+      "arm": "base",
+      "session_index": 1,
+      "scene": "translation",
+      "attempt": 2,
+      "stem": "translation_2",
+      "status": "ok",
+      "dps": 84.43610571543665,
+      "hits": 170.0,
+      "shots": 183.0,
+      "accuracy_percent": 92.89617486338798,
+      "off_target": 0.0,
+      "test_seconds": 20.133567098999986,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 2,
+        "status": "ok",
+        "shots": 183,
+        "hits": 170,
+        "accuracy_percent": 92.89617486338798,
+        "dps": 84.43610571543665,
+        "off_target": 0,
+        "test_seconds": 20.133567098999986
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 1,
+      "arm": "cand",
+      "session_index": 2,
+      "scene": "translation",
+      "attempt": 1,
+      "stem": "translation_1",
+      "status": "ok",
+      "dps": 85.4372953629619,
+      "hits": 172.0,
+      "shots": 181.0,
+      "accuracy_percent": 95.02762430939227,
+      "off_target": 0.0,
+      "test_seconds": 20.13172342000003,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 1,
+        "status": "ok",
+        "shots": 181,
+        "hits": 172,
+        "accuracy_percent": 95.02762430939227,
+        "dps": 85.4372953629619,
+        "off_target": 0,
+        "test_seconds": 20.13172342000003
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 1,
+      "arm": "cand",
+      "session_index": 2,
+      "scene": "translation",
+      "attempt": 2,
+      "stem": "translation_2",
+      "status": "ok",
+      "dps": 91.38380204305824,
+      "hits": 184.0,
+      "shots": 185.0,
+      "accuracy_percent": 99.45945945945945,
+      "off_target": 0.0,
+      "test_seconds": 20.134859339000016,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 2,
+        "status": "ok",
+        "shots": 185,
+        "hits": 184,
+        "accuracy_percent": 99.45945945945945,
+        "dps": 91.38380204305824,
+        "off_target": 0,
+        "test_seconds": 20.134859339000016
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 2,
+      "arm": "cand",
+      "session_index": 3,
+      "scene": "translation",
+      "attempt": 1,
+      "stem": "translation_1",
+      "status": "ok",
+      "dps": 86.99603126014344,
+      "hits": 175.0,
+      "shots": 183.0,
+      "accuracy_percent": 95.62841530054645,
+      "off_target": 0.0,
+      "test_seconds": 20.115860167999973,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 1,
+        "status": "ok",
+        "shots": 183,
+        "hits": 175,
+        "accuracy_percent": 95.62841530054645,
+        "dps": 86.99603126014344,
+        "off_target": 0,
+        "test_seconds": 20.115860167999973
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 2,
+      "arm": "cand",
+      "session_index": 3,
+      "scene": "translation",
+      "attempt": 2,
+      "stem": "translation_2",
+      "status": "ok",
+      "dps": 91.38397050662485,
+      "hits": 184.0,
+      "shots": 184.0,
+      "accuracy_percent": 100.0,
+      "off_target": 0.0,
+      "test_seconds": 20.134822221000015,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 2,
+        "status": "ok",
+        "shots": 184,
+        "hits": 184,
+        "accuracy_percent": 100.0,
+        "dps": 91.38397050662485,
+        "off_target": 0,
+        "test_seconds": 20.134822221000015
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 2,
+      "arm": "base",
+      "session_index": 4,
+      "scene": "translation",
+      "attempt": 1,
+      "stem": "translation_1",
+      "status": "ok",
+      "dps": 84.93294109528308,
+      "hits": 171.0,
+      "shots": 179.0,
+      "accuracy_percent": 95.53072625698324,
+      "off_target": 0.0,
+      "test_seconds": 20.133530970999992,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 1,
+        "status": "ok",
+        "shots": 179,
+        "hits": 171,
+        "accuracy_percent": 95.53072625698324,
+        "dps": 84.93294109528308,
+        "off_target": 0,
+        "test_seconds": 20.133530970999992
+      },
+      "raw_scores_row": null
+    },
+    {
+      "round": 2,
+      "arm": "base",
+      "session_index": 4,
+      "scene": "translation",
+      "attempt": 2,
+      "stem": "translation_2",
+      "status": "ok",
+      "dps": 86.99168330636303,
+      "hits": 175.0,
+      "shots": 182.0,
+      "accuracy_percent": 96.15384615384616,
+      "off_target": 0.0,
+      "test_seconds": 20.11686558399998,
+      "valid": true,
+      "invalid_reasons": [],
+      "score_source": "run_summary",
+      "scored_ok": true,
+      "other_slots_clean": true,
+      "bench_retries": [],
+      "raw_summary": {
+        "scene": "translation",
+        "attempt": 2,
+        "status": "ok",
+        "shots": 182,
+        "hits": 175,
+        "accuracy_percent": 96.15384615384616,
+        "dps": 86.99168330636303,
+        "off_target": 0,
+        "test_seconds": 20.11686558399998
+      },
+      "raw_scores_row": null
+    }
+  ],
+  "comparisons": {
+    "cand": {
+      "baseline": "base",
+      "candidate": "cand",
+      "delta_best": 3.9689589407959005,
+      "delta_mean": 2.8563393724691792,
+      "delta_hit_rate_pt": null,
+      "paired_rounds": [
+        {
+          "round": 1,
+          "baseline_complete": true,
+          "candidate_complete": true,
+          "baseline_best": 87.41501156582895,
+          "candidate_best": 91.38380204305824,
+          "baseline_mean": 85.9255586406328,
+          "candidate_mean": 88.41054870301008,
+          "delta_best": 3.968790477229291,
+          "delta_mean": 2.4849900623772783
+        },
+        {
+          "round": 2,
+          "baseline_complete": true,
+          "candidate_complete": true,
+          "baseline_best": 86.99168330636303,
+          "candidate_best": 91.38397050662485,
+          "baseline_mean": 85.96231220082305,
+          "candidate_mean": 89.19000088338414,
+          "delta_best": 4.392287200261819,
+          "delta_mean": 3.2276886825610944
+        }
+      ],
+      "paired_delta_best": 4.180538838745555,
+      "paired_delta_mean": 2.8563393724691863,
+      "paired_delta_std": 0.5251672307098685,
+      "checks": [
+        {
+          "name": "attempts_valid",
+          "ok": true,
+          "detail": "baseline 有效 4/4（session 全完成=True）；candidate 有效 4/4（session 全完成=True）"
+        },
+        {
+          "name": "best_drop",
+          "threshold": -1.0,
+          "observed": 3.9689589407959005,
+          "ok": true,
+          "detail": "Δbest=+3.97 DPS，要求 >= -1"
+        },
+        {
+          "name": "mean_drop",
+          "threshold": -1.5,
+          "observed": 2.8563393724691792,
+          "ok": true,
+          "detail": "Δmean=+2.86 DPS，要求 >= -1.5"
+        }
+      ],
+      "passed": true,
+      "reasons": []
+    }
+  },
+  "verdict": "PASS",
+  "exit_code": 0,
+  "warnings": [
+    "本项历史单发波动较大，建议 --rounds >= 3（当前 2）；当前判定是固定 guard band 的非劣检验，不代表统计显著"
+  ],
+  "elapsed_seconds": 222.42,
+  "gpu_before": {
+    "at": "2026-12-05T10:45:09+08:00",
+    "gpus": [
+      {
+        "index": "0",
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "memory_total_mb": 8151.0,
+        "memory_used_mb": 753.0,
+        "memory_free_mb": 6929.0,
+        "utilization_percent": 0.0
+      }
+    ],
+    "compute_apps": [],
+    "errors": []
+  },
+  "gpu_after": {
+    "at": "2026-12-05T10:48:52+08:00",
+    "gpus": [
+      {
+        "index": "0",
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "memory_total_mb": 8151.0,
+        "memory_used_mb": 696.0,
+        "memory_free_mb": 6985.0,
+        "utilization_percent": 16.0
+      }
+    ],
+    "compute_apps": [],
+    "errors": []
+  },
+  "artifacts": {
+    "result": "/tmp/rm_work/ab_trans_v1/ab_result.json",
+    "report": "/tmp/rm_work/ab_trans_v1/AB_REPORT.md",
+    "provenance": "/tmp/rm_work/ab_trans_v1/provenance.json",
+    "eval_log": "/tmp/rm_work/ab_trans_v1/eval.log",
+    "runs_dir": "/tmp/rm_work/ab_trans_v1/runs",
+    "logs_dir": "/tmp/rm_work/ab_trans_v1/logs"
+  }
+}

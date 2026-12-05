@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
+#include <string>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -119,7 +121,8 @@ std::optional<double> search_omega(const std::vector<std::pair<double, double>>&
   }
   if (!std::isfinite(best_cost)) return std::nullopt;
   const double coarse = best;
-  for (int step = -7; step <= 7; ++step) {
+  // 粗网格步长 0.15 rad/s，最坏偏差 0.075；细搜索 ±0.08 保证覆盖真实频率。
+  for (int step = -8; step <= 8; ++step) {
     const double omega = coarse + 0.01 * step;
     if (omega <= 0.1) continue;
     const auto fit = fit_sine_at(samples, omega);
@@ -283,11 +286,21 @@ std::vector<MotionBank::Point> MotionBank::points(double cutoff, const Frame& fr
   if (!finite3(anchor.position)) return result;
   if (anchor_position) *anchor_position = anchor.position;
   if (anchor_time) *anchor_time = anchor.t;
-  // 等间隔抽稀，仍保证包含最旧与最新样本。
+  // 2026-12-05：抽稀必须在"每个模型自己的窗内"做。旧实现先全局等间隔抽稀到
+  // kMaxFitSamples（2.6 s 历史 ≈156 样本 → 步长 4 帧 ≈67 ms），再按窗切片；
+  // 0.1 s 的匀速窗只剩 2–3 个样本 < 拟合下限 4，Linear 模型因此长期不可用
+  // （实测仅 6–21% 帧可用），"高阶模型必须优于匀速 20%"的保守门退化为空门，
+  // 二次模型被大量误选。新模式下保留逐帧样本，由 fit() 按窗抽稀
+  // （正弦窗 40 点，0.1/0.35 s 短窗保持逐帧密度）。RM_MOTION_PER_WINDOW_THIN=0 回退旧行为。
+  static const bool per_window_thin = [] {
+    const char* value = std::getenv("RM_MOTION_PER_WINDOW_THIN");
+    return value == nullptr || *value == '\0' || std::string(value) != "0";
+  }();
   const std::size_t available = anchor_index + 1;
-  const std::size_t stride = available > kMaxFitSamples
-                                 ? (available + kMaxFitSamples - 1) / kMaxFitSamples
-                                 : 1;
+  const std::size_t stride =
+      (!per_window_thin && available > kMaxFitSamples)
+          ? (available + kMaxFitSamples - 1) / kMaxFitSamples
+          : 1;
   for (std::size_t i = 0; i <= anchor_index; i += stride) {
     const auto& sample = samples_[i];
     if (anchor.t - sample.t > config_.history_s) continue;
@@ -298,9 +311,13 @@ std::vector<MotionBank::Point> MotionBank::points(double cutoff, const Frame& fr
     point.ver = sample.position.dot(frame.up);
     point.normal = sample.normal;
     point.has_normal = sample.has_normal;
-    if (i > 0)
-      point.discontinuity =
-          (sample.position - samples_[i - 1].position).norm() > config_.switch_gate_m;
+    if (i > 0) {
+      const double jump = (sample.position - samples_[i - 1].position).norm();
+      point.discontinuity = jump > config_.switch_gate_m;
+      // 更大的跳变（>0.6 m）几乎只能是重捕鬼影/坏关联；真实换板跳变约 0.3 m。
+      // fit() 用它做"只取最近连续段"的切分判据，避免平移靶被一次鬼影否决 2.6 s。
+      point.big_jump = jump > 0.6;
+    }
     result.push_back(point);
   }
   if (!result.empty() && result.back().t < -1e-9) {
@@ -369,18 +386,35 @@ std::optional<TargetMotion> MotionBank::fit(MotionKind kind, double cutoff) cons
   std::vector<std::pair<double, double>> lateral_samples;
   std::vector<std::pair<double, double>> vertical_samples;
   std::vector<Point> turret_samples;
+  // 2026-12-05：单个坏观测/重捕鬼影不再否决整个 2.6 s 窗。对二次/正弦只把
+  // "大跳变"（>0.6 m；真实换板约 0.3 m）当作分段点：丢弃更早样本，从跳变之后
+  // 重新起一段。旧模式（RM_MOTION_SEGMENT_FIT=0）或小跳变保持"整窗拒绝"，
+  // 以保住旋转靶上"所有模型都被拒绝、回退匀速"的既有行为。
+  static const bool segment_fit = [] {
+    const char* value = std::getenv("RM_MOTION_SEGMENT_FIT");
+    return value == nullptr || *value == '\0' || std::string(value) != "0";
+  }();
   for (const auto& point : all) {
     if (point.t < -window) continue;
-    // 多项式/正弦模型要求窗口内运动连续：换板/跳变会让拟合跨越两段真实轨迹，
-    // 外推出来的位置没有任何意义（旋转靶实测会被选成 SINUSOID 反而更差）。
-    if (point.discontinuity && (kind == MotionKind::Quadratic || kind == MotionKind::Sinusoid))
-      return std::nullopt;
+    if (point.discontinuity && (kind == MotionKind::Quadratic || kind == MotionKind::Sinusoid)) {
+      if (!segment_fit || !point.big_jump) return std::nullopt;
+      range_samples.clear();
+      lateral_samples.clear();
+      vertical_samples.clear();
+      turret_samples.clear();
+      // 跳变后的第一帧本身就是鬼影/坏关联的概率很高，跳过它、从下一帧重新累计。
+      continue;
+    }
     range_samples.emplace_back(point.t, point.range);
     lateral_samples.emplace_back(point.t, point.lat);
     vertical_samples.emplace_back(point.t, point.ver);
     if (point.has_normal) turret_samples.push_back(point);
   }
   if (lateral_samples.size() < 4) return std::nullopt;
+  // 按窗抽稀：正弦 2.6 s 窗最多 40 点；0.1/0.35 s 短窗样本少，thin 为恒等。
+  range_samples = thin(range_samples);
+  lateral_samples = thin(lateral_samples);
+  vertical_samples = thin(vertical_samples);
 
   switch (kind) {
     case MotionKind::Linear:
